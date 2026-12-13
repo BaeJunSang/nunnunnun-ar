@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>눈, 눈, 눈 · 엽서 비추기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23000%27/%3E%3Ccircle cx=%2716%27 cy=%2714%27 r=%279%27 fill=%27none%27 stroke=%27%23f3f1ec%27 stroke-width=%272%27/%3E%3Crect x=%279%27 y=%2723%27 width=%2714%27 height=%274%27 fill=%27%23f3f1ec%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+<style>
+/* 엽서 뒷면 QR로 바로 들어오는 카메라 화면. 카메라 영상이 바탕이고 글자는 그 위에 얹힌다. */
+:root { --snow: #f3f1ec; --dim: rgba(243, 241, 236, .72); --sab: env(safe-area-inset-bottom, 0px); --sat: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; color: var(--snow); overflow: hidden; font-family: "Gowun Batang", "AppleMyungjo", serif; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+[hidden] { display: none !important; }
+#ar { position: fixed; inset: 0; overflow: hidden; }
+#ar.sim { background: #1d140e; }
+#ar canvas, #ar video { position: absolute; }
+.say { position: fixed; left: 24px; right: 24px; text-align: center; text-shadow: 0 1px 10px rgba(0, 0, 0, .7); pointer-events: none; }
+#msg { top: calc(var(--sat) + 13vh); font-size: 19px; line-height: 1.5; }
+#sub { top: calc(var(--sat) + 13vh + 34px); font-size: 14px; line-height: 1.6; color: var(--dim); }
+#frame { position: fixed; left: 50%; top: 52%; width: min(84vw, 520px); aspect-ratio: 148 / 100; transform: translate(-50%, -50%); pointer-events: none; }
+#frame svg { width: 100%; height: 100%; overflow: visible; }
+#frame path { fill: none; stroke: var(--snow); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: .9; }
+#lost { position: fixed; left: 50%; top: calc(var(--sat) + 20px); transform: translateX(-50%); padding: 10px 14px; background: rgba(0, 0, 0, .55); font-size: 14px; white-space: nowrap; }
+#skip { position: fixed; left: 50%; bottom: calc(var(--sab) + 28px); transform: translateX(-50%); min-height: 48px; min-width: 48px; padding: 0 20px;
+  font: inherit; font-size: 15px; color: var(--snow); background: rgba(0, 0, 0, .42); border: 1px solid rgba(243, 241, 236, .55); border-radius: 0; cursor: pointer; }
+#skip:active { background: rgba(0, 0, 0, .6); }
+#skip, #lost { z-index: 3; }   /* 유리 속 렌더 레이어보다 위 */
+#skip:focus-visible { outline: 2px solid var(--snow); outline-offset: 3px; }
+#veil { position: fixed; inset: 0; pointer-events: none; z-index: 2; }   /* r26b: 막보다 위: 막이 닫힌 뒤에도 같은 눈이 남색 위로 내리고, 허브가 그 눈을 이어받는다 */
+#veil > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#still { object-fit: cover; object-position: 22% 50%; background: #06080d; opacity: 0; transform-origin: 40% 58%; }
+#vig { --gx: 50%; --gy: 46%; --r0: 190px; --r1: 300px; --r2: 620px; background: radial-gradient(circle at var(--gx) var(--gy), rgba(6, 4, 3, 0) 0 var(--r0), rgba(6, 4, 3, .82) var(--r1), rgba(4, 3, 2, .96) var(--r2)); opacity: 0; }
+#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 2; }   /* 맨 위: 단추까지 덮고 검게 닫힌다 */
+/* 장면이 시작되면 상자 없는 작은 글자 링크. 누르는 자리는 44px 그대로 */
+#skip.quiet { left: auto; right: 10px; transform: none; bottom: calc(var(--sab) + 12px); min-height: 44px; padding: 0 10px; font-size: 13px; color: rgba(243, 241, 236, .9);
+  background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(243, 241, 236, .5); text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+#skip.quiet:active { background: none; color: #fff; }
+/* 흔들기 안내: 스노볼과 겹치지 않게 아래쪽 한 줄 */
+#ask { bottom: calc(var(--sab) + 92px); font-size: 16px; line-height: 1.5; color: #efe4cf; font-weight: 400; letter-spacing: .01em; text-shadow: 0 0 3px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .9); }
+/* 끝 글: 하얘진 유리 바로 위 어둠에. 스크립트가 유리구 자리와 크기에 맞춰 높이를 옮긴다 */
+#endq { position: fixed; left: 20px; right: 20px; top: 0; display: grid; text-align: center; color: #efe4cf; line-height: 1.5; letter-spacing: .01em;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .85); pointer-events: none; }
+#endq p { grid-area: 1 / 1; align-self: end; opacity: 0; }
+/* 글자는 처음부터 깔아 둔다(보이지 않게): 한글 웹글꼴은 그 글자가 처음 쓰일 때 내려받아서, 숨겨 두면 끝에서 다른 글꼴로 잠깐 보인다 */
+#next { position: fixed; left: 50%; top: 80%; visibility: hidden; transform: translate(-50%, 8px); opacity: 0; transition: opacity .45s ease, transform .45s ease;
+  min-height: 48px; padding: 0 26px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 700; color: #14100c; background: #efe4cf;
+  border: 0; text-decoration: none; white-space: nowrap; box-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
+#next.in { visibility: visible; opacity: 1; transform: translate(-50%, 0); }
+#next:active { background: #d9cdb6; }
+#next:focus-visible { outline: 2px solid var(--snow); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { #next { transition: none; } }
+body{position:fixed;inset:0 0 auto;height:100dvh}
+#ar,#veil,#fade,#frame,#lost,#skip,#ask,#next,#endq{position:absolute}
+#scan-hint{position:absolute;top:max(10px,var(--sat));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));pointer-events:none}
+#scan-hint .say{position:static}
+#scan-hint #msg{font-size:clamp(17px,4.8vw,23px);font-weight:700;line-height:1.35;color:#f6e6c8}
+#scan-hint #sub{max-width:32ch;margin:5px auto 0;font-size:clamp(13px,3.6vw,15px);line-height:1.5;color:#f3ebdd}
+#frame{width:min(82vw,72dvh,520px)}
+#skip{bottom:max(8px,var(--sab));border-radius:3px;background:rgba(18,23,35,.72)}
+#skip.quiet{right:max(10px,env(safe-area-inset-right));bottom:max(8px,var(--sab))}
+#next{top:auto;bottom:max(14px,var(--sab))}
+</style>
+</head>
+<body>
+<div id="ar"></div>
+
+<div id="frame" hidden aria-hidden="true">
+  <svg viewBox="0 0 148 100" preserveAspectRatio="none"><path d="M0 16V0h22M126 0h22v16M148 84v16h-22M22 100H0V84"/></svg>
+</div>
+<div id="scan-hint">
+  <p class="say" id="msg" role="status">카메라를 켜고 있습니다</p>
+  <p class="say" id="sub">카메라 사용을 묻는 창이 뜨면 허용을 눌러 주세요.</p>
+</div>
+<p id="lost" hidden>엽서를 다시 비춰 주세요</p>
+<button type="button" id="skip">엽서 없이 보기</button>
+
+<div id="veil" hidden aria-hidden="true">
+  <img id="still" src="assets/globe/inside/inside_full.jpg" alt="">
+  <div id="vig"></div>
+  <canvas id="flurry"></canvas>
+</div>
+
+<p class="say" id="ask" hidden>흔들거나 화면을 눌러 보세요</p>
+<div id="endq" role="status">
+  <p id="ig0">주인 바실리와 일꾼 니키타,<br>두 사람이 썰매에 오릅니다</p>
+  <p id="ig1">눈보라에<br>길이 지워졌습니다</p>
+  <p id="ig2">두 사람은 이 밤을<br>넘길 수 있을까요</p>
+</div>
+<a id="next" href="_drafts_1115/proto/globe.html?from=ar">그 밤으로 들어가기</a>
+<div id="fade" aria-hidden="true"></div>
+
+<script type="module" src="js/ar_globe.js?v=20261210seam3"></script>
+</body>
+</html>

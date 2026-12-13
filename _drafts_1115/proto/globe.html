@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>이자람 판소리 《눈, 눈, 눈》</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- the import map comes before any modulepreload: with a warm cache (the AR prefetches these files) a preloaded addon would otherwise
+     resolve the bare "three" before the map exists, fail, and the globe never comes up (11/17) -->
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<!-- fonts do not hold up the first paint; the 3D files start downloading with the page instead of after three.js -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link rel="preload" as="fetch" href="globe/ground.json" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="web/fonts/solmoe.woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- r6: the globe is a Cycles still, ../globe3d/hub_plate/<round>/ (?plate=r1|r3|r4|r5, r5 unless asked). Its picture and data start downloading here -->
+<script>{const q=new URLSearchParams(location.search).get('plate');window.__plate='../globe3d/hub_plate/'+(/^\w+$/.test(q||'')?q:'r5')+'/';
+ for(const [f,as] of [['plate.webp','image'],['plate.json','fetch']]){const l=document.createElement('link');l.rel='preload';l.as=as;l.href=window.__plate+f;if(as==='fetch')l.crossOrigin='anonymous';document.head.append(l)}}</script>
+<style>
+/* hubflow (11/19, r7): the hub as in globe.html, and 원작 and 공연 unfold on the same stage as words only, where the hub's cards were.
+   The globe is a Cycles still (globe3d/hub_plate) and never moves: tilt, shake and drag act on the live snow inside it. Built by make_hubflow.py from inside.html */
+:root{--snow:#f3f1ec;--soft:#cfc9be;--dim:rgba(243,241,236,.62);--line:rgba(243,241,236,.24);
+ --paper:#ede8de;--ink:#221f1b;--ink2:#6e675c;--seal:#8f1d20;
+ --out:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1);
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+ --cw:min(43vw,176px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--snow);overflow:hidden;font-family:"Nanum Myeongjo",serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;touch-action:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+body::before{content:"";position:fixed;inset:-20px;background:linear-gradient(#10192355,#0807059c),var(--room,none) center 55% / cover;filter:blur(16px);pointer-events:none}
+#gl{opacity:0;transition:opacity 1s cubic-bezier(.4,0,.2,1)}#gl.on{opacity:1}.nofade #gl{transition:none}.ar #gl{transition:none}.ar .fade{z-index:1}.ar:not(.go) *{animation-play-state:paused!important}   /* from the AR: the black covers everything and the whole entrance (black, flakes, title, cards) waits until the globe has drawn once, so the first lit frame already shows it */
+button,a{font:inherit;color:inherit}
+img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}   /* a pressed picture must not start a native image drag (it cancels the pointer) */
+button{cursor:pointer;background:none;border:0;text-align:left}
+/* focus rings only for keyboard use (html.kbd): moving focus after a tap must not leave a white frame on a card */
+:focus-visible{outline:none}.kbd :focus-visible{outline:1.5px solid var(--snow);outline-offset:4px}
+.kbd .card:focus-visible,.kbd .wcard:focus-visible{outline:none}.kbd .card:focus-visible .front,.kbd .wcard:focus-visible .front{outline:2px solid var(--snow);outline-offset:3px}
+.dim{position:fixed;inset:0;background:radial-gradient(130% 90% at 50% 45%,rgba(0,0,0,.93),rgba(0,0,0,.97));opacity:0;transition:opacity .25s var(--out);pointer-events:none}   /* near black: the globe must not show through the card tables (r10 panel) */
+#snow{pointer-events:none;z-index:3;-webkit-mask-image:linear-gradient(transparent calc(var(--st) + 84px),#000 calc(var(--st) + 140px));mask-image:linear-gradient(transparent calc(var(--st) + 84px),#000 calc(var(--st) + 140px))}
+body.bare>:not(#gl){display:none!important}
+
+/* ---------- a card: paper, picture, words; a back with the seal ---------- */
+.c3d{display:block;position:relative;transform:rotate(var(--r,0deg));will-change:transform}
+.face{display:block;background:var(--paper);border-radius:10px;padding:6px;color:var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 18px 36px -12px rgba(0,0,0,.75),0 3px 8px rgba(0,0,0,.35)}
+.ph{display:block;aspect-ratio:5/4;border-radius:5px;overflow:hidden;background:#151413}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.press{transition:transform .22s var(--out)}
+.press.down{transition-duration:.12s}
+
+/* ---------- hub ---------- */
+.ui{position:fixed;inset:0;pointer-events:none;z-index:4}
+.ui button,.ui a{pointer-events:auto}
+.ui.off *{pointer-events:none!important}
+.fadeable{transition:opacity .45s var(--out)}
+.ui.off .fadeable{opacity:0;transition-duration:.2s}
+.title{position:absolute;right:20px;top:max(34px,var(--st));display:flex;flex-direction:row-reverse;gap:10px;align-items:flex-start}
+.title h1{writing-mode:vertical-rl;font-family:"Song Myung",serif;font-weight:400;font-size:70px;line-height:1;letter-spacing:.02em}
+.title span{writing-mode:vertical-rl;font-family:"Song Myung",serif;font-size:24px;letter-spacing:.12em;margin-top:6px}
+.when{position:absolute;left:22px;top:max(44px,var(--st));font-size:16px;line-height:1.7;color:rgba(243,241,236,.72)}
+.when b{display:block;font-weight:400;color:rgba(243,241,236,.92)}
+.pick{position:absolute;left:0;right:0;padding:0 12px;text-align:center;font-size:17px;color:var(--snow);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.hand{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 56px)}
+.wcard{position:absolute;bottom:0;width:var(--cw);perspective:900px;--bw:var(--cw)}
+.wcard:nth-child(1){left:calc(50% - var(--cw) - 7px);--r:-1.5deg}
+.wcard:nth-child(2){left:calc(50% + 7px);--r:1.5deg}
+.wcard .float{display:block;animation:float 5.5s ease-in-out infinite}
+/* the two hub cards are dealt as the black lifts, from first paint: they never wait for the 3D scene */
+.wcard .c3d{animation:dealin .8s cubic-bezier(.2,.85,.3,1.06) .3s backwards}.wcard:nth-child(2) .c3d{animation-delay:.42s}
+@keyframes dealin{from{transform:translate3d(0,140px,0) rotate(calc(var(--r,0deg)*4)) scale(.92);opacity:0}30%{opacity:1}}
+.still .wcard .c3d,.nofade .wcard .c3d{animation:none}
+@keyframes float{50%{transform:translateY(-4px)}}
+.wcard .face.front{padding-bottom:12px}
+.wcard b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:27px;line-height:1.1;margin:10px 4px 3px}
+.wcard small{display:block;font-size:14px;color:#33302a;margin:0 4px;white-space:nowrap;letter-spacing:-.01em}
+.wcard.gone{visibility:hidden}
+.again{position:absolute;left:0;right:0;bottom:max(6px,var(--sb));text-align:center}
+.again a{display:inline-block;font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:5px;padding:14px 12px}
+
+/* ---------- a chapter (r15): words only, on the page's black. Nothing of the globe shows (html.txt): the 3D canvas and the 2D snow fade out,
+   r37: with motion (html.sw) only once the paper has slid over them (.72 s), and back at once on the way home; at once without ---------- */
+html.txt #gl,html.txt #snow,html.txt .arsnow{opacity:0}
+html.sw.txt #gl,html.sw.txt #snow,html.sw.txt .arsnow{transition:opacity 0s .72s}
+html.sw:not(.txt) #gl,html.sw:not(.txt) #snow,html.sw:not(.txt) .arsnow{transition:none}   /* r38: home, the room is there at once behind the card (the page's own 1 s fade-in left it black) */
+.story{position:fixed;inset:0;z-index:5;visibility:hidden;pointer-events:none}
+.story.on{visibility:visible}
+.story.on .live{pointer-events:auto}
+.whead{position:absolute;left:0;right:0;top:0;padding:calc(var(--st) + 6px) 8px 0;display:flex;align-items:center;justify-content:space-between}
+/* r12: easy reading. Words in Pretendard (titles alone in Gowun Batang 700), body #f3f1ec at 17px/1.65; numbers, the next chapter's name and
+   small links 14px at least in --soft (#cfc9be); no widened letter-spacing; the words set left, 24px from the sides, 34em wide at most */
+.deck{min-height:44px;padding:0 12px;font-size:15px;color:var(--soft);transition:color .2s}
+.deck:active{color:var(--snow)}
+.tabs{display:flex}
+.tab{position:relative;min-height:44px;padding:0 10px;text-align:center;font-size:17px;color:var(--soft);transition:color .2s}
+.tab[aria-current=true]{color:var(--snow);font-weight:600}
+.tab[aria-current=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:1px;background:currentColor}
+/* r15: the words start at one fixed height under the top bar on every chapter (no dark band behind them, no box rising), so the title never jumps */
+.read{position:absolute;left:0;right:0;top:max(calc(var(--st) + 64px),19%);bottom:0;display:flex;flex-direction:column;touch-action:pan-y}
+.sub{flex:1;min-height:0;width:100%;max-width:34em;margin:0 auto;display:flex;flex-direction:column;padding:0 24px max(calc(var(--sb) + 24px),8vh);text-align:left}   /* r16: the arrows a little higher, clear of the browser's bottom bar */
+.kick{flex:none;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;margin:0 0 8px}
+.sub h2{flex:none;font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1.3;margin:0 0 16px;text-wrap:balance;word-break:keep-all}   /* r12: says what the chapter is about, two lines at most, broken where the copy has <br> */
+/* r37: the photo, the count, the title and the words scroll as one column when they outgrow the screen (360x640), so the words get the whole
+   height once scrolled; the arrows stay at the foot. Until the end is reached the cut lines fade and a 더 보기 tab sits over the arrows */
+.col{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.col::-webkit-scrollbar{display:none}
+.col.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}   /* r42: a short fade at the foot; the arrow says 더 보기 */
+.sb{flex:none}
+.sb p{font-size:18px;line-height:1.7;color:var(--snow);text-wrap:pretty}   /* no word left alone on a last line */
+.sb p+p{margin-top:14px}
+.sb .quote{margin-top:16px;font-size:16px;line-height:1.6;color:var(--soft)}   /* r10: the official head copy, one small line under the words */
+.sb .venue{margin-bottom:16px}
+.sb a{color:var(--snow);text-decoration:underline;text-underline-offset:4px;padding-block:8px}
+.pn{position:relative;flex:none;display:flex;justify-content:space-between;margin:auto -14px 0}   /* the arrows stay at the foot */
+.pn,.whead{-webkit-user-select:none;user-select:none}
+/* r17: 공연 chapters open on a photo right under the top bar, the words straight below it (원작 stays words only, from 19%). One line over the
+   photo's foot says what it shows; several photos stand side by side (이자람's works). 5:2 on screens 700px high and under, 3:1 at 600px */
+.read.photo{top:calc(var(--st) + 52px)}
+.ph{flex:none;position:relative;display:grid;margin:0 0 18px;aspect-ratio:16/10;overflow:hidden;background:#141414;-webkit-user-select:none;user-select:none}
+.ph[hidden]{display:none}   /* display:grid would otherwise show the empty slot on 원작 */
+.ph.tri{grid-template-columns:repeat(3,1fr);gap:3px;background:none}
+.ph>div{position:relative;min-width:0;min-height:0;overflow:hidden;background:#141414}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 9px;font-size:14px;line-height:1.35;color:var(--snow);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72))}
+.ph.tri .cap{padding:24px 8px 8px}
+@media (max-height:700px){.ph{aspect-ratio:5/2;margin-bottom:14px}}   /* short screens (and phones with the browser bars showing) keep room for the words */
+@media (max-height:600px){.ph{aspect-ratio:3/1}}   /* r16: a mouse drag in the empty space no longer selects the arrows, which made the next swipe a native drag */
+.pn button{width:44px;height:44px;display:grid;place-items:center;font-size:31px;line-height:1;color:var(--snow);transition:opacity .2s}
+.pn button:disabled{opacity:.18;cursor:default}
+.pn #next{width:auto;min-width:44px;display:flex;align-items:center;gap:6px;padding-left:10px}
+.pn #prev{width:auto;min-width:44px;display:flex;align-items:center;gap:6px;padding-right:10px}   /* r42: ‹ 이전, as the right side has its words */
+.pn .dn{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pn .nl{font-size:15px;color:#e6e1d7}   /* r11: the next chapter's name beside the arrow. r13: a little larger and brighter, it marks the right half */
+/* r13: a chapter's two halves. A tap lights the edge of its half, faintly, for a moment; the first chapter ever opened says once how to go on */
+.edge{position:absolute;top:0;bottom:0;left:0;width:30%;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(243,241,236,.1),rgba(243,241,236,0))}
+.edge.r{left:auto;right:0;background:linear-gradient(270deg,rgba(243,241,236,.1),rgba(243,241,236,0))}
+/* r15: the lists and the booking button keep their r12 styles, a size up with the body (17 -> 18px) */
+.cast{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;align-items:baseline;max-width:350px}
+.cast dt{font-size:18px;font-weight:600}
+.cast dd{font-size:17px;line-height:1.6;color:var(--snow)}
+.sb p+.cast{margin-top:14px}
+.years{list-style:none;max-width:320px;margin-top:10px}
+.years li{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:2px 0;font-size:17px;line-height:1.4;border-top:1px solid var(--line)}   /* r11: lower rows */
+.years b{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.years li:has(small){padding:4px 0}
+.years small{display:block;margin-top:1px;font-size:14px;line-height:1.45;color:var(--soft)}   /* r16: what the work achieved, from the NOL text */
+.sb .years+p,.sb p+.crew{margin-top:14px}
+.info,.crew{display:grid;grid-template-columns:92px 1fr;gap:6px 12px;max-width:350px;font-size:17px;line-height:1.6}
+.info dt,.crew dt{color:var(--soft)}
+.crew{row-gap:2px;line-height:1.45}
+.book{display:flex;align-items:center;justify-content:center;min-height:50px;max-width:350px;margin:0 0 18px;border:1px solid rgba(243,241,236,.8);color:var(--snow);text-decoration:none;font-size:17px}
+.sb p+.book{margin-top:16px}
+.sb .book:last-child{margin-bottom:0}
+.fine{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:16px}
+.fine img{width:110px;height:auto}   /* r36: the CI primary logo as printed (positive), on the paper */
+.fine small{font-size:14px;line-height:1.5;color:var(--soft);text-wrap:pretty}
+/* ---------- r15: the hub's two choices are dark cards: a photo on top (one shared 16:10, 2:1 on short screens), the label and the line under it,
+   in the booking button's thin frame. The whole card is one link ---------- */
+.hand{display:flex;justify-content:center;align-items:stretch;gap:14px;padding:0 16px}
+.choice{flex:0 1 var(--cw);display:flex;flex-direction:column;gap:4px;padding-bottom:12px;border:1px solid rgba(243,241,236,.8);background:#0b0b0c;text-align:center;color:var(--snow);text-decoration:none;-webkit-user-drag:none}
+.choice img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#17181b;margin-bottom:6px}
+#w-orig img{object-position:50% 20%}#w-show img{object-position:50% 60%}   /* where a shorter cut takes from: the face; both performers */
+.choice b{font-weight:600;font-size:20px;line-height:1.25;padding:0 8px}
+.choice small{font-size:14px;line-height:1.4;color:var(--soft);word-break:keep-all;text-wrap:balance;padding:0 8px}
+.kbd .choice:focus-visible{outline:2px solid var(--snow);outline-offset:3px}
+.ui .choice{animation:wake .5s cubic-bezier(.2,.7,.3,1) .3s backwards}.ui .choice+.choice{animation-delay:.4s}
+.still .ui .choice,.nofade .ui .choice{animation:none}
+@media (prefers-reduced-motion:reduce){.ui .choice{animation:none}}
+/* ---------- r36 (12/08): the web in the postcard's tone (look-dev _lookdev_r5/mock.html, approved). The hub is the postcard's front: the v9 room
+   from the hub camera (hub_plate r5) round the globe, a soft dark at the top and the foot for the words, the card's type block top left (the title
+   in Solmoe and its warm cream, 이자람 판소리 in the band's gold, the date in Gowun Batang) and the two choices as ivory gift tags with a gold inset line.
+   A chapter is the postcard's back: the cream paper, the navy band with its flakes down the left edge, Solmoe titles over a thin rule, words in
+   Gowun Batang, the count in gold ink, a photo in the back's dashed stamp box with its line under it ---------- */
+@font-face{font-family:Solmoe;src:url(web/fonts/solmoe.woff2) format("woff2");font-weight:500;font-display:block}   /* 솔뫼 김대건 Medium, cut by make_hubflow.py to the characters the titles use */
+html,body{font-family:"Gowun Batang",serif}
+.veil{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(5,4,3,.55) 0,rgba(5,4,3,0) 28%,rgba(5,4,3,0) 56%,rgba(8,5,3,.82) 100%)}
+.title{left:24px;right:auto;top:max(40px,calc(var(--st) + 16px));display:block;text-shadow:0 0 6px rgba(0,0,0,.55)}
+.title h1{writing-mode:horizontal-tb;font-family:Solmoe,"Gowun Batang",serif;font-weight:500;font-size:58px;line-height:1.05;letter-spacing:.01em;color:#f6e6c8;text-shadow:0 0 6px rgba(0,0,0,.55),0 0 18px rgba(255,190,110,.18)}
+.title span{display:block;writing-mode:horizontal-tb;font-family:Solmoe,"Gowun Batang",serif;font-weight:500;font-size:19px;letter-spacing:.2em;color:#d9bc85;margin-top:14px}
+.title .date{margin-top:12px;font-size:15px;line-height:1.65;letter-spacing:.03em;color:#f3ebdd}
+.pick{color:#f3ebdd;text-shadow:0 0 8px rgba(0,0,0,.75)}
+.choice{position:relative;gap:2px;padding:7px 7px 12px;border:0;border-radius:3px;background:#f4eee2;color:#1d2440;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.choice::before{content:"";position:absolute;inset:4px;border:1px solid #d9bc85;border-radius:2px;pointer-events:none}
+.choice img{border-radius:1px;background:#e6dfd1;filter:sepia(.18) saturate(.9);margin-bottom:5px}
+.choice b{font-family:Solmoe,"Gowun Batang",serif;font-weight:500;font-size:20px}
+.choice small{color:#4b5170}
+.again a{color:#f3ebdd;text-decoration-color:rgba(243,235,221,.6)}
+@media (max-height:700px){.title{top:max(26px,calc(var(--st) + 12px))}.title h1{font-size:44px}.title span{font-size:16px;margin-top:10px}.title .date{margin-top:8px;font-size:14px;line-height:1.5}}
+/* the chapters. r38: the postcard's back slides in from the right over the room (.64 s), its navy band leading and the words already on it, a
+   soft shadow at its edge; the room goes dark under it only once it is covered. Home: it slides back out to the right. At once otherwise.
+   (r36 faded the room to a flat cream in .35 s, a flash in a dark hall; r37's paper came in blank from the left, the words after it) */
+html.sw.txt,html.sw.txt body,html.sw.txt .veil{transition:background-color 0s .72s,opacity 0s .72s}
+html.txt,html.txt body{background:#f4eee2}
+html.txt .veil{opacity:0}
+.story{--snow:#1d2440;--soft:#444a62;--line:rgba(29,36,64,.18);color:var(--snow)}   /* the titles and lists inherit it (the page round the story keeps the hub's cream). r37: --soft 6.5:1 on the paper (was 5.5) */
+.story::before,.story::after{content:"";position:fixed;top:0;bottom:0;pointer-events:none}
+.story::before{left:0;right:0;z-index:-1;background:#f4eee2 url(web/paper.jpg) 0 0/600px;box-shadow:-14px 0 34px rgba(0,0,0,.5)}
+.story::after{left:0;width:22px;background:#0d1426}
+/* r38: the band's flakes count the chapters of the side shown (6 or 8, spread down the band); the one you are on is the card's gold */
+.flk{position:absolute;left:0;top:0;bottom:0;z-index:1;width:22px;pointer-events:none}
+.flk svg{position:absolute;left:5px;width:12px;height:12px;margin-top:-6px;fill:none;stroke:#f3ebdd;stroke-width:1.2;stroke-linecap:round;opacity:.55;transition:stroke .35s,opacity .35s,transform .35s}
+.flk svg.on{stroke:#d9bc85;opacity:1;transform:scale(1.4)}
+.sub{padding-bottom:max(calc(var(--sb) + 18px),4vh)}   /* r43: the arrows nearer the foot (8vh left a dead band) */
+.whead,.read{left:22px}
+.edge{background:linear-gradient(90deg,rgba(29,36,64,.07),rgba(29,36,64,0))}.edge.r{background:linear-gradient(270deg,rgba(29,36,64,.07),rgba(29,36,64,0))}
+.tab[aria-current=true]{font-weight:700}
+.kick{color:#9a7a3c;letter-spacing:.08em}
+.sub h2{font-family:Solmoe,"Gowun Batang",serif;font-weight:500;font-size:min(30px,calc((100vw - 70px)*.09));line-height:1.32;padding-bottom:16px;border-bottom:1px solid rgba(29,36,64,.3);margin-bottom:16px}
+.sb p{font-size:17.5px;line-height:1.7}
+.cast dt{font-family:Solmoe,"Gowun Batang",serif;font-weight:500;font-size:19px}
+.cast dd{color:var(--soft)}
+.book{border-color:var(--snow)}
+.pn{padding-top:4px}.pn::before{content:"";position:absolute;left:14px;right:14px;top:0;border-top:1px solid var(--line)}   /* r40: the rule on the words' column (46..w-24) */
+.pn .nl{color:var(--snow)}   /* r42: in ink (grey read as disabled) */
+.ph{aspect-ratio:auto;padding:8px 8px 7px;border:1px solid rgba(29,36,64,.2);background:#f8f2e6;border-color:rgba(110,88,52,.24);box-shadow:0 1px 3px rgba(60,45,20,.1);margin-bottom:16px}   /* r39: a print on its mat (r36's dashed stamp box read as a placeholder) */
+.ph.tri{gap:5px}
+.ph>div{overflow:visible;background:none}
+.ph img{height:auto;aspect-ratio:var(--pa,16/10);background:#e6dfd1;filter:sepia(.14) saturate(.88)}   /* r40: the hub cards' warm grade, so black stages sit on the cream */
+.ph.tri img{--pa:3/5}
+.ph .cap,.ph.tri .cap{position:static;display:block;padding:6px 0 0;background:none;font-size:14px;line-height:1.35;color:var(--soft)}
+@media (max-height:700px){.ph{margin-bottom:14px}.ph img{--pa:16/9}.ph.tri img{--pa:4/5}}   /* r42: 16:9 (r40's 3:1 strips cut the performers); the page scrolls */
+@media (max-height:600px){.ph img{--pa:2/1}.ph.tri img{--pa:1/1}}
+/* ---------- r37 (12/09): the fixes three outside reviewers agreed on. Small print darker and a size up (the count in a darker gold ink, 5:1); 원작's
+   few lines set larger and lower, as a book page; the booking link a filled navy button, and a small 예매 button in the top bar on every chapter;
+   the 더 보기 tab over the arrows when the column scrolls ---------- */
+.deck{font-size:16px;color:var(--snow)}
+.tabs{margin-left:auto}.tab{padding:0 8px}.tab[aria-current=true]::after{left:8px;right:8px}
+.bk{display:flex;align-items:center;min-height:44px;padding:0 0 0 8px;text-decoration:none;-webkit-user-drag:none}
+.whead{padding-left:12px;padding-right:24px}   /* r40: one column with the words */
+@media (max-width:380px){.whead{padding-right:10px}.tab{padding:0 6px}.tab[aria-current=true]::after{left:6px;right:6px}}
+.bk span{padding:6px 11px;border-radius:2px;background:#1d2440;color:#f6efe2;font-size:15px;font-weight:700;line-height:1.2}
+.kick{font-size:15px;color:#735822}
+.ph .cap,.ph.tri .cap,.years small,.fine small{font-size:15px}
+.pn .nl{font-size:16px}
+@media (min-height:701px){.so .read{top:max(calc(var(--st) + 150px),25%)}}   /* r44: 원작 only (its stamp sits above); 공연 8's ticket has no photo either */   /* r38: the few lines sat round the middle. r41: two sections a page, from 17% (the arrows and the hint keep clear) */
+.read:not(.photo) .sb p{font-size:19px;line-height:1.7}   /* r43: one line-height with 공연 (1.85 read as 2.2) */
+.read:not(.photo) .cast dd{font-size:18px}
+.sb .book{min-height:52px;border:0;border-radius:3px;background:#1d2440;color:#f6efe2;text-decoration:none;font-weight:700}
+.sb .book:active{background:#2c3660}
+.sb .book.ghost{min-height:48px;border:1px solid var(--snow);background:none;color:var(--snow);font-weight:400}
+/* ---------- r41 (12/09): visual finish. 원작 pages pair two short chapters: the second is a small Solmoe head over a short gold rule; the photos'
+   blacks are lifted to a deep navy (lighten blend), so the stage pictures belong to the band and the ink instead of sitting as black holes ---------- */
+.sb h3{font-family:Solmoe,"Gowun Batang",serif;font-weight:500;font-size:22px;line-height:1.35;margin:30px 0 12px;color:var(--snow);text-wrap:balance;word-break:keep-all}
+.sb h3::before{content:"";display:block;width:28px;height:1px;margin-bottom:16px;background:#9a7a3c}
+/* r43: short screens (a 390 phone with Safari's bars is ~660 px): one denser setting so most chapters fit without 더 보기 */
+@media (max-height:700px){.sub h2{font-size:min(25px,calc((100vw - 70px)*.08));padding-bottom:10px;margin-bottom:12px}.kick{font-size:14px;margin-bottom:4px}
+ .sb p,.read:not(.photo) .sb p{font-size:16px;line-height:1.6}.sb p+p{margin-top:8px}.sb .quote{font-size:14.5px;margin-top:8px}
+ .sb h3{font-size:18.5px;margin:16px 0 8px}.sb h3::before{margin-bottom:10px}
+ .cast dt{font-size:17px}.cast dd,.read:not(.photo) .cast dd{font-size:15px;line-height:1.45}.sb p+.cast{margin-top:8px}
+ .crew,.info{font-size:15px;line-height:1.45;row-gap:1px}.years{margin-top:6px}.years li{font-size:15px;line-height:1.35;padding:1px 0}.years small{font-size:13.5px;line-height:1.35}
+ .ph{padding:6px 6px 5px;margin-bottom:10px}.ph img{--pa:2/1}.ph.tri img{--pa:1/1}.ph .cap,.ph.tri .cap{font-size:13.5px;padding-top:4px}
+ .sb .book{min-height:46px;margin-bottom:12px}.sb p+.book{margin-top:10px}.fine{margin-top:10px;gap:5px}.fine small{font-size:13px;line-height:1.4}.sb .venue{margin-bottom:10px}
+ .sb p+.crew{margin-top:8px}.crew{line-height:1.4}
+ .sub{padding-bottom:max(calc(var(--sb) + 8px),2vh)}}
+.ph.tri{background:#f8f2e6}   /* the triptych on the same mat (r17's none let the navy lift show under its captions inside a masked column) */
+.ph>div{position:relative}.ph>div::after{content:"";position:absolute;inset:0;background:#171c31;mix-blend-mode:lighten;pointer-events:none}
+
+/* ---------- r44 (12/09): direction A "진짜 엽서처럼" (look-dev _lookdev_r6/a_postcard.html, chosen by the user). The web keeps to the postcard the
+   visitor holds: the hub's choices and the stage photos are perforated stamps franked with a red postmark, 원작 is written on the back's ruled
+   lines under its own stamp, and the booking page is a ticket with a tear line ---------- */
+.sol{font-family:Solmoe,"Gowun Batang",serif;font-weight:500}
+.perf{display:block;--h:4.5px;--s:11px;
+ -webkit-mask:radial-gradient(circle var(--h) at 50% 0,#0000 96%,#000) 50% 0/var(--s) 51% repeat-x,radial-gradient(circle var(--h) at 50% 100%,#0000 96%,#000) 50% 100%/var(--s) 51% repeat-x;
+ mask:radial-gradient(circle var(--h) at 50% 0,#0000 96%,#000) 50% 0/var(--s) 51% repeat-x,radial-gradient(circle var(--h) at 50% 100%,#0000 96%,#000) 50% 100%/var(--s) 51% repeat-x}
+.perf>.in,.pf>.pi{display:block;background:#fbf7ee;
+ -webkit-mask:radial-gradient(circle var(--h) at 0 50%,#0000 96%,#000) 0 50%/51% var(--s) repeat-y,radial-gradient(circle var(--h) at 100% 50%,#0000 96%,#000) 100% 50%/51% var(--s) repeat-y;
+ mask:radial-gradient(circle var(--h) at 0 50%,#0000 96%,#000) 0 50%/51% var(--s) repeat-y,radial-gradient(circle var(--h) at 100% 50%,#0000 96%,#000) 100% 50%/51% var(--s) repeat-y}
+.pmark{position:absolute;pointer-events:none;opacity:.8;mix-blend-mode:multiply}
+.pmark circle{fill:none;stroke:#a8322b;stroke-width:2}.pmark .i{stroke-width:1.2}
+.pmark text{font-family:"Gowun Batang",serif;font-size:10.5px;letter-spacing:1.5px;fill:#a8322b}.pmark .m{font-size:15px;letter-spacing:.5px}
+/* hub */
+.choice{padding:0;gap:0;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 7px 10px rgba(10,6,3,.5))}
+.choice::before{display:none}
+.choice .perf{transform:rotate(-3deg) translateY(3px)}#w-show .perf{transform:rotate(2.4deg)}
+.choice .in{display:flex;flex-direction:column;gap:1px;padding:10px 10px 12px}
+.choice img{aspect-ratio:4/3;margin-bottom:6px}
+.hubmark{left:50%;top:14%;width:86px;height:86px;margin-left:-43px;transform:rotate(-14deg);z-index:1}
+/* 원작: the stamp, and the words on ruled lines */
+.tst{position:absolute;right:26px;top:calc(var(--st) + 64px);width:74px;z-index:2;display:none;filter:drop-shadow(0 5px 8px rgba(29,36,64,.25))}
+.story.so .tst{display:block}
+.tst .in{height:92px;display:grid;place-items:center;background:#0d1426;padding:10px}
+.tst .in span{font-size:13.5px;line-height:1.35;color:#f3ebdd;text-align:center}
+.tst .pmark{left:-70px;top:46px;width:92px;height:92px;transform:rotate(12deg)}
+.so .read .sb{--lh:34px;background:linear-gradient(transparent calc(var(--lh) - 1px),rgba(29,36,64,.15) 0) 0 0/100% var(--lh)}
+.so .read .sb p,.so .read .sb h3,.so .read .cast,.so .read .cast dt,.so .read .cast dd{line-height:var(--lh)}
+.so .read .sb p{font-size:18px}.so .read .sb p+p,.so .read .sb p+.cast{margin-top:0}
+.so .read .sb h3{font-size:21px;margin:var(--lh) 0 0}.so .read .sb h3::before{display:none}
+.so .read .cast{gap:0 14px}.so .read .cast dt{font-size:18px}.so .read .cast dd{font-size:17px}
+.so .read .sb .book{margin-top:calc(var(--lh) - 6px)}
+/* 공연: the photo stamp */
+.ph{display:block;padding:0;border:0;background:none;box-shadow:none;margin:4px 6px 20px;transform:rotate(-1.4deg);filter:drop-shadow(0 6px 10px rgba(29,36,64,.22))}
+.ph.tri{background:none}
+.ph>.pf{--h:4.5px;--s:11px;
+ -webkit-mask:radial-gradient(circle var(--h) at 50% 0,#0000 96%,#000) 50% 0/var(--s) 51% repeat-x,radial-gradient(circle var(--h) at 50% 100%,#0000 96%,#000) 50% 100%/var(--s) 51% repeat-x;
+ mask:radial-gradient(circle var(--h) at 50% 0,#0000 96%,#000) 50% 0/var(--s) 51% repeat-x,radial-gradient(circle var(--h) at 50% 100%,#0000 96%,#000) 50% 100%/var(--s) 51% repeat-x}
+.ph>.pf::after{display:none}
+.pf>.pi{padding:11px 11px 9px}
+.ph.tri .pi{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.pi>div{position:relative;min-width:0}
+.pi>div::after{content:"";position:absolute;inset:0;background:#171c31;mix-blend-mode:lighten;pointer-events:none}
+.phmark{right:-24px;bottom:-34px;width:74px;height:74px;transform:rotate(-16deg)}
+/* 공연 8: the ticket */
+.sub h2:empty{display:none}
+.tkt{position:relative;margin:6px 0 4px;filter:drop-shadow(0 8px 16px rgba(29,36,64,.16))}
+.tk{--stub:120px;background:#fbf7ee;padding:22px 22px 16px;
+ -webkit-mask:radial-gradient(circle 13px at 0 calc(100% - var(--stub)),#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% calc(100% - var(--stub)),#0000 98%,#000) 100% 0/51% 100% no-repeat;
+ mask:radial-gradient(circle 13px at 0 calc(100% - var(--stub)),#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% calc(100% - var(--stub)),#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.story .sb .tk p{margin:0}
+.story .sb .tk .tk-show{font-size:14px;letter-spacing:.08em;color:#735822}
+.story .sb .tk .tk-date{margin-top:8px;font-size:38px;line-height:1.12;color:var(--snow)}
+.story .sb .tk .tk-time{margin-top:4px;font-size:19px;line-height:1.4}.story .sb .tk .tk-venue{margin-top:8px;font-size:16px;color:var(--soft)}
+.tk-tbl{width:100%;margin-top:16px;border-collapse:collapse;font-size:16px}.tk-tbl td{padding:7px 0;border-top:1px solid rgba(29,36,64,.12)}.tk-tbl td:last-child{text-align:right}
+.tk-stub{height:var(--stub);margin:16px -22px -16px;padding:22px 22px 0;border-top:2px dashed rgba(29,36,64,.3)}
+.sb .tk .book{margin:0;max-width:none}.tk-stub small{display:block;margin-top:10px;text-align:center;font-size:14px;line-height:20px;color:var(--soft)}
+.tkmark{right:10px;top:12px;width:84px;height:84px;transform:rotate(-12deg)}
+@media (max-height:700px){
+ .tst{top:calc(var(--st) + 56px);width:58px}.tst .in{height:72px;padding:6px}.tst .in span{font-size:12px}.tst .pmark{display:none}
+ .so .read .sb{--lh:27px}.so .read .sb p{font-size:16px}.so .read .sb h3{font-size:18.5px}.so .read .cast dt{font-size:16.5px}.so .read .cast dd{font-size:15px}
+ .ph{margin:2px 4px 12px}.pf>.pi{padding:8px 8px 6px}.phmark{width:60px;height:60px;bottom:-24px;right:-18px}
+ .tk{--stub:108px;padding:16px 18px 12px}.story .sb .tk .tk-date{font-size:30px}.story .sb .tk .tk-time{font-size:17px}.tk-tbl{margin-top:10px;font-size:15px}.tk-tbl td{padding:4px 0}
+ .tk-stub{margin:12px -18px -12px;padding:16px 18px 0}.tkmark{width:66px;height:66px;top:8px}}
+
+/* ---------- r45 (12/09): the user: "이미지 퀄리티가 너무 별로고 가독성도 안좋아요". The photos are re-exported sharp (web/show 1200x750, cards 600x450,
+   _hubflow/r45/make_pics_r45.py) and shown as they are: no sepia, no navy lift, no tilt (a rotated photo is resampled soft), no postmark over them.
+   The words move to Pretendard at a firmer weight and darker ink, and 원작 loses the ruled lines that ran under every line ---------- */
+html,body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.story{--snow:#1a2038;--soft:#4a5068}
+.sb p{font-size:17px;line-height:1.7;letter-spacing:-.01em}
+.cast dd,.crew,.info,.years li{letter-spacing:-.01em}
+.so .read .sb{background:none}
+.so .read .sb p,.so .read .sb h3,.so .read .cast,.so .read .cast dt,.so .read .cast dd{line-height:1.7}
+.so .read .sb p{font-size:18px}.so .read .sb p+p{margin-top:10px}.so .read .sb p+.cast{margin-top:12px}.so .read .cast{gap:4px 14px}
+.so .read .sb h3{margin:30px 0 10px}
+.ph{transform:none;margin:4px 0 20px}
+.pi>div::after{display:none}
+.ph img,.choice img{filter:none}
+.phmark{display:none}
+.pf>.pi{padding:10px 10px 8px}
+.ph .cap,.ph.tri .cap{font-size:14px;line-height:1.4;padding-top:7px;color:var(--soft)}
+.title .date{font-weight:500}
+@media (max-height:700px){.so .read .sb p{font-size:16px;line-height:1.6}.so .read .sb h3{margin:16px 0 6px}.so .read .cast dd{line-height:1.5}.so .read .cast dt{line-height:1.5}
+ .sb p{font-size:15.5px;line-height:1.6}.ph{margin:2px 0 12px}.pf>.pi{padding:7px 7px 6px}.ph .cap,.ph.tri .cap{font-size:13px;padding-top:5px}}
+
+/* ---------- r46 (12/09): "알아서". The theatre sites that read as finished (this show's own Festival d'Avignon page, LG아트센터, Sadler's Wells,
+   Barbican) all open a production on its photograph at full width, unframed, and keep the type plain under it. The stamp frame made the stage
+   photos small and ornamental; on 공연 the photo now runs edge to edge under the top bar (4:3, 16:9 on short screens), its line small under it.
+   The postcard stays where it means something: the hub's stamps, 원작's letter stamp and the ticket ---------- */
+.col{margin:0 -24px;padding:0 24px}
+.ph{margin:0 -24px 20px;filter:none;transform:none}
+.ph>.pf,.pf>.pi{-webkit-mask:none;mask:none;background:none;padding:0}
+.ph img{--pa:4/3}.ph.tri img{--pa:5/8}
+.ph.tri .pi{gap:2px}
+.ph .cap,.ph.tri .cap{padding:8px 24px 0;font-size:13.5px}
+.ph.tri .cap{padding:6px 8px 0}
+@media (max-height:700px){.ph{margin-bottom:12px}.ph img{--pa:16/9}.ph.tri img{--pa:4/5}.ph .cap,.ph.tri .cap{padding-top:5px;font-size:12.5px}}
+
+/* ---------- r48 (12/09): one type system for the reading screens. The user: "전체적으로 가독성이랑 디자인적으로 완성도가 안좋지않아요? 텍스트들
+   보는곳들이". The brush face is kept for the chapter title alone (and the one quoted line); every other word is Pretendard in four steps:
+   body 17 regular in full ink; heads and names 600-700; labels 14.5 semibold; captions 13. Every list (cast, timeline, credits, info, ticket)
+   shares one 80 px label column and one hairline. The paper is calmed behind the words ---------- */
+.story::before{background:linear-gradient(rgba(248,244,236,.62),rgba(248,244,236,.62)),#f4eee2 url(web/paper.jpg) 0 0/600px}
+.story{--snow:#161c33;--soft:#545a70;--gold-ink:#7a5a1e}
+.story .kick{font-size:13px;font-weight:600;letter-spacing:.05em;color:var(--gold-ink);margin-bottom:6px}
+.story .sub h2{letter-spacing:0;color:var(--snow)}
+.story .sb p{color:var(--snow);font-weight:400}
+.story .read .sb h3{font-family:inherit;font-weight:700;font-size:18px;letter-spacing:-.01em;line-height:1.45;margin:28px 0 8px;color:var(--snow)}
+.story .read .sb h3::before{display:none}
+.story .sb .quote{margin-top:18px;padding-left:14px;border-left:2px solid #b08a45;font-family:Solmoe,"Pretendard Variable",sans-serif;font-weight:500;font-size:19px;line-height:1.5;color:var(--snow)}
+/* the lists: one column, one hairline */
+.story .sb .cast,.story .sb .crew,.story .sb .info{display:grid;grid-template-columns:80px 1fr;gap:0;max-width:none;margin-top:14px;border-top:1px solid var(--line)}
+.story .sb .cast>*,.story .sb .crew>*,.story .sb .info>*{padding:7px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.story .read .sb .cast dt,.story .sb .crew dt,.story .sb .info dt{font-family:inherit;font-weight:600;font-size:14.5px;color:var(--soft);letter-spacing:0}
+.story .read .sb .cast dt{font-size:16px;color:var(--snow);font-weight:700}
+.story .read .sb .cast dd,.story .sb .crew dd,.story .sb .info dd{font-size:16px;color:var(--snow);line-height:1.5}
+.story .sb .years{margin-top:14px;border-top:1px solid var(--line)}
+.story .sb .years li{grid-template-columns:80px 1fr;padding:7px 0;border-top:0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5;color:var(--snow)}
+.story .sb .years b{font-weight:600;font-size:14.5px;color:var(--gold-ink)}
+.story .sb .years small{margin-top:2px;font-size:13.5px;line-height:1.45;color:var(--soft)}
+.story .sb .fine small{font-size:13px;line-height:1.55;color:var(--soft)}
+.story .ph .cap,.story .ph.tri .cap{font-size:13px;color:var(--soft)}
+.story .pn .nl{font-size:15px;font-weight:500}
+.story .sb>dl:first-child{border-top:0;margin-top:0}
+.story .sb .cast,.story .sb .crew,.story .sb .info{align-items:stretch}   /* r51: a row's rule runs level under the label and a wrapped value */
+.story .sb .crew{grid-template-columns:100px 1fr}   /* 작·작창·소리, the longest label, keeps a gap */   /* no second rule under the title's */
+.story .tk-tbl{font-size:15.5px}.story .tk-tbl td:first-child{font-weight:600;color:var(--soft);font-size:14.5px}
+@media (max-height:700px){
+ .story .sb p,.story.so .read .sb p{font-size:15.5px;line-height:1.6}
+ .story .read .sb h3{font-size:16.5px;margin:16px 0 6px}
+ .story .sb .quote{font-size:16.5px;margin-top:10px}
+ .story .sb .cast,.story .sb .crew,.story .sb .info,.story .sb .years{margin-top:8px}
+ .story .sb .cast>*,.story .sb .crew>*,.story .sb .info>*,.story .sb .years li{padding:3px 0}
+ .story .sb p{line-height:1.55}.ph img{--pa:2/1}.ph.tri img{--pa:1/1}.ph img{aspect-ratio:var(--pas,var(--pa))}
+ .story .sb .cast,.story .sb .crew,.story .sb .info{grid-template-columns:68px 1fr}.story .sb .crew{grid-template-columns:86px 1fr}.story .sb .years li{grid-template-columns:62px 1fr}
+ .story .read .sb .cast dd,.story .sb .crew dd,.story .sb .info dd,.story .sb .years li{font-size:14px;line-height:1.4}
+ .story .read .sb .cast dd,.story .sb .crew dd,.story .sb .info dd,.story .sb .years li{font-size:14px;line-height:1.4}
+ .story .read .sb .cast dt{font-size:14.5px}.story .sb .crew dt,.story .sb .info dt,.story .sb .years b{font-size:13.5px}
+ .story .sb .years small{font-size:12.5px}.story .sb .fine small{font-size:12px}}
+
+/* ---------- r49 (12/09): round 7. One photo frame (4:3, 2:1 short; the files are cut 4:3 around their subjects, make_pics_r49.py) so every
+   공연 title sits at one height; no stray rounded corner. 원작 set larger so the pages fill; the ticket page centred under the bar. Small type a
+   step darker and larger; the footer arrows on the words' column; the hub's postmark on the 공연 stamp's corner ---------- */
+.ph,.ph img{border-radius:0}
+.ph img{--pa:3/2}.ph.tri img{--pa:3/5}
+.story .kick{font-size:13.5px;color:#6e5320}
+.story .ph .cap,.story .ph.tri .cap{font-size:13.5px;color:#3f4560}
+.story .sb .fine small{font-size:13px;line-height:1.5;color:#3f4560}.story .sb .fine{margin-top:12px;gap:6px}
+.story .sb .years small{color:#3f4560}
+@media (min-height:701px){
+ .so .read{top:max(calc(var(--st) + 160px),27%)}
+ .story.so .read .sb p{font-size:19px;line-height:1.75}
+ .story.so .read .sb h3{font-size:19.5px;margin:32px 0 10px}
+ .story.so .read .sb .cast dd{font-size:17px}.story.so .read .sb .cast dt{font-size:17px}
+ .story.so .read .sb .cast>*{padding:10px 0}}
+@media (min-height:701px){.story .sb .crew>*{padding:5px 0}}   /* the credit lists a step tighter (공연 7 carries five rows, the logo and the fine print) */
+.story:not(.so) .read:not(.photo){top:calc(var(--st) + 56px)}
+.story:not(.so) .read:not(.photo) .col{justify-content:center}
+.story .pn{margin:auto 0 0}.story .pn::before{left:0;right:0}
+.story .pn #prev{padding-left:0;justify-content:flex-start}.story .pn #next{padding-right:0}
+.tst .pmark{left:-86px;top:40px}
+.hubmark{left:auto;right:-20px;top:-22px;margin-left:0;width:78px;height:78px;transform:rotate(16deg);z-index:2;mix-blend-mode:normal;opacity:.92}
+.hubmark circle{stroke:#d8604f}.hubmark text{fill:#e06a58}
+@media (max-height:700px){.ph img{--pa:2/1}.ph.tri img{--pa:5/6}.ph img{aspect-ratio:var(--pas,var(--pa))}
+ .story .sb .fine{margin-top:8px;gap:4px}
+ .story .ph .cap,.story .ph.tri .cap{font-size:12.5px}.story .sb .fine small{font-size:12.5px}.hubmark{width:64px;height:64px;top:-16px;right:-14px}}
+
+/* ---------- r50 (12/09): the user: "글자 줄을 나누는걸 가독성 좋게 해주고 폰트도 가독성 좋게 해주세요 그리고 말투가 너무 이상해요 정보성으로".
+   The copy is informational (plain ~다 sentences and fact rows, no 해요체); every sentence starts its own line, so a line never breaks between
+   two sentences; titles are short noun phrases in Pretendard bold (the brush face stays on the hub and the stamps only) ---------- */
+.story .sub h2{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;font-size:25px;line-height:1.35;letter-spacing:-.025em;text-wrap:balance}
+.story .sb p+p{margin-top:6px}
+.story .sb p{text-wrap:pretty;line-break:strict;word-break:keep-all}
+.story .sb .quote{font-family:inherit;font-weight:600;font-size:17px;line-height:1.55;letter-spacing:-.01em;margin-top:18px}
+.story .sb .tk-date{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:700;letter-spacing:-.03em}
+.story .sb p+.info,.story .sb p+.crew,.story .sb p+.cast{margin-top:14px}
+.story .sb .info+h3,.story .sb .crew+h3,.story .sb .cast+h3{margin-top:26px}
+.story.so .read .sb p+p{margin-top:6px}
+@media (max-height:700px){.story .sub h2{font-size:21px}.story .sb p+p,.story.so .read .sb p+p{margin-top:3px}.story .sb .quote{font-size:15px;margin-top:10px}
+ .story .sb p+.info,.story .sb p+.crew,.story .sb p+.cast{margin-top:8px}.story .sb .info+h3,.story .sb .crew+h3,.story .sb .cast+h3{margin-top:14px}}
+
+/* ---------- r53 (12/10): round 8, "점수 8점까지". Three outside reviewers (r52: 6.4, below r48's 6.7) agreed: the cover hid the
+   performers under the title, tall phones left a third of the page blank, plain bold titles read like a ticketing app, small print was faint.
+   공연 photos run whole again with the words under them and grow into the free height, each only as far as its performers stay whole (--mx);
+   원작 sits centred under its stamp; titles, heads, the quote and the ticket date are Gowun Batang 700 (the postcard back's face, readable where
+   the brush was not); a reading line under the top bar; larger arrows ---------- */
+.story .sub h2,.story .read .sb h3,.story .sb .quote,.story .sb .tk-date{font-family:"Gowun Batang","Pretendard Variable",serif;font-weight:700}
+.story .sub h2{font-size:27px;line-height:1.32;letter-spacing:-.02em;color:var(--snow)}
+.story .read .sb h3,.story.so .read .sb h3{font-size:20px;letter-spacing:-.01em}
+.story .sb .quote{font-size:20px;line-height:1.5;letter-spacing:-.02em;margin-top:22px;padding-left:16px}
+.story .sb .tk-date{letter-spacing:-.02em}
+.story .read.photo .ph{flex:1 0 auto;display:flex;flex-direction:column;min-height:0;max-height:calc(min(100vw - 22px,34em)/var(--mx,1.333));overflow:hidden;background:#0b0e18;margin-bottom:22px}
+.story .read.photo .ph>.pf{flex:1 1 auto;display:flex;min-height:0}
+.story .read.photo .ph .pi{flex:1 1 auto;display:flex;min-height:0;width:100%}
+.story .read.photo .ph.tri .pi{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr}
+.story .read.photo .ph .pi>div{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;min-width:0;position:relative}
+.story .read.photo .ph img{flex:1 1 auto;min-height:0;height:auto;object-fit:cover}
+.story .read.photo .ph:not(.tri) .cap{display:none}
+.story .read.photo .ph:not(.tri) .cap:has(span){display:flex;justify-content:space-between;position:absolute;left:0;right:0;bottom:0;padding:40px 24px 12px;font-size:13.5px;font-weight:600;color:#f6efe2;background:linear-gradient(rgba(8,11,22,0),rgba(8,11,22,.72))}
+.story .read.photo .ph.tri .cap{position:absolute;left:0;right:0;top:0;padding:9px 8px 20px;font-size:13.5px;font-weight:600;color:#f6efe2;background:linear-gradient(rgba(8,11,22,.66),rgba(8,11,22,0))}
+.story .tab{color:#4a5068}
+.story .pn button{min-height:52px}
+.story .pn .nl{font-size:15.5px;font-weight:600}
+.story .pn #prev{color:var(--soft)}.story .pn #prev .nl{color:inherit;font-weight:500}
+.story .sb .years small{font-size:13.5px;color:#3a405a}
+.story .sb .fine small{font-size:13px;color:#3a405a}
+@media (min-height:701px){.story .read.photo .sb p{font-size:17.5px;line-height:1.72}.story .sb .tk-date{font-size:44px}}
+@media (max-height:700px){.story .sub h2{font-size:22px}.story .read .sb h3,.story.so .read .sb h3{font-size:17.5px}
+ .story .sb .quote{font-size:16.5px;margin-top:12px}.story .read.photo .ph{margin-bottom:14px}
+ .story .read.photo .ph:not(.tri) .cap:has(span){padding:26px 16px 8px;font-size:12.5px}.story .read.photo .ph.tri .cap{font-size:12.5px;padding:6px 6px 12px}
+ .story .pn button{min-height:46px}.story .sb .years small{font-size:12.5px}}
+
+/* ---------- r54 (12/10): round 9 (r53: 6.5 / 6.7 / 6.8; beat r48 blind 2 of 3). What all three still saw: 원작's stamp floated alone in an
+   empty top third; the 공연 title jumped up and down as photo heights changed; three progress marks at once; a postmark on the ticket's date.
+   원작: the stamp, larger, sits at the title's right and laps its rule like a stamp on a letter; the whole page is centred. 공연: one photo frame
+   (36% of the screen) on every page, so the title stays put. One progress mark: the segmented line under the top bar (and n / 8). The way on
+   is a navy disc. Nothing under 13px ---------- */
+.story.so .read{top:calc(var(--st) + 64px)}
+.story .col>.tst{position:relative;right:auto;top:auto;align-self:flex-end;flex:none;width:100px;margin:auto 0 -112px;z-index:1}
+.story .col>.tst .in{height:124px;padding:12px}
+.story .col>.tst .in span{font-size:18px;line-height:1.35}
+.story .col>.tst .pmark{display:block;left:46px;top:-26px;width:84px;height:84px;transform:rotate(14deg)}
+.story.so .read #cnt,.story.so .read #sh{padding-right:116px}
+.story.so .read #sh{min-height:86px}
+.story.so .read .sb{margin-bottom:auto}
+.story .read.photo .ph{flex:none;height:min(32vh,calc(min(100vw - 22px,34em)/1.2));max-height:none;margin-bottom:18px}
+.story .sb .years li{padding:6px 0}
+.prog{position:absolute;left:22px;right:0;top:calc(var(--st) + 49px);height:3px;display:flex;gap:3px;pointer-events:none;z-index:2}
+.prog b{flex:1;height:100%;background:rgba(29,36,64,.13);transition:background .35s}
+.prog b.on{background:#b08a45}
+.story .flk svg.on{stroke:#f3ebdd;opacity:.55;transform:none}
+.story .pn #prev{color:#4a5068}
+.story .pn #next{gap:10px}
+.pn .go{flex:none;width:32px;height:32px;border-radius:50%;background:#1d2440;display:grid;place-items:center}
+.pn .go::before{content:"";width:7px;height:7px;border:solid #f6efe2;border-width:2px 2px 0 0;transform:translateX(-1.5px) rotate(45deg)}
+.story .bk span{padding:8px 13px}
+.story .tkt .tkmark{right:-12px;top:-30px}
+@media (min-height:701px){.story .sb p+p,.story.so .read .sb p+p{margin-top:9px}}
+@media (max-height:700px){
+ .story .col>.tst{width:78px;margin-bottom:-90px}.story .col>.tst .in{height:96px;padding:8px}.story .col>.tst .in span{font-size:14px}
+ .story .col>.tst .pmark{left:38px;top:-20px;width:66px;height:66px}
+ .story.so .read #cnt,.story.so .read #sh{padding-right:92px}.story.so .read #sh{min-height:68px}
+ .pn .go{width:28px;height:28px}.story .read.photo .ph{height:26vh;margin-bottom:12px}.story .sb .years li{padding:3px 0}
+ .story .sb .years small,.story .sb .fine small{font-size:13px}}
+
+/* ---------- r55 (12/10): round 10 (r54: 6.5 / 6.7 / 6.6; beat r53 blind 3 of 3). Every reviewer: short chapters still left a band of empty
+   paper. The photo takes the height the words leave (never under r54's frame, never past where its performers stay whole); the stage blacks
+   sit a breath toward the band's navy; one label column for every list; warm rules; the reading line beside the count; the 원작 rule stops
+   short of the stamp and the postmark stays inside the page; the ticket fills a tall screen ---------- */
+.story .read.photo .ph{flex:1 0 auto;height:auto;min-height:29vh;max-height:calc(min(100vw - 22px,34em)/var(--mx,1.333))}
+.story .read.photo .pi>div::after{content:"";display:block;position:absolute;inset:0;background:#0c1120;mix-blend-mode:lighten;pointer-events:none}
+.story .read.photo .ph.tri img{filter:saturate(.84)}
+.story{--line:rgba(110,82,36,.24)}
+.story .sub h2{border-bottom-color:rgba(110,82,36,.34)}
+.story .col>.prog{position:static;flex:none;width:132px;height:3px;margin:0 0 10px}
+.story .col>.prog b{background:rgba(29,36,64,.2)}.story .col>.prog b.on{background:#b08a45}
+.story.so .read #sh{min-height:74px;border-bottom:0;position:relative}
+.story.so .read #sh::after{content:"";position:absolute;left:0;right:116px;bottom:0;border-top:1px solid rgba(110,82,36,.34)}
+.story .col>.tst .pmark{left:-24px;top:-24px;width:78px;height:78px;transform:rotate(-12deg)}
+.story .sb .cast,.story .sb .crew,.story .sb .info{grid-template-columns:92px 1fr}
+.story .sb .years li{grid-template-columns:92px 1fr}
+@media (min-height:701px){.tk{padding:26px 24px 20px}.story .tk-tbl td{padding:10px 0}.tk-stub{margin:20px -24px -20px;padding:26px 24px 0}.story .sb .tk .tk-time{font-size:20px}}
+@media (max-height:700px){.story .read.photo .ph{min-height:24vh}
+ .story.so .read #sh{min-height:58px}.story.so .read #sh::after{right:92px}
+ .story .col>.tst .pmark{left:-18px;top:-18px;width:60px;height:60px}.story .col>.prog{margin-bottom:7px}
+ .story .sb .cast,.story .sb .crew,.story .sb .info,.story .sb .years li{grid-template-columns:80px 1fr}}
+
+
+.fade{position:fixed;inset:0;background:#000;pointer-events:none;z-index:3;animation:lift 1.1s cubic-bezier(.45,0,.55,1) .06s forwards}
+.ui .when,.ui .pick,.ui .again{animation:wake .5s cubic-bezier(.2,.7,.3,1) backwards}.ui .when{animation-delay:.08s}.ui .pick{animation-delay:.25s}.ui .again{animation-delay:.6s}
+.still .ui .when,.still .ui .pick,.still .ui .again,.nofade .ui .when,.nofade .ui .pick,.nofade .ui .again{animation:none}
+@keyframes wake{from{opacity:0;transform:translate3d(0,6px,0)}}
+@keyframes lift{to{opacity:0}}
+/* r31 from AR: no black gap. The AR ends on a flat night-sky navy (ar_globe.js END_NAVY) with its snow, and the hub starts on the same navy and the same flakes.
+   The navy sinks to the hub's black in .6 s: first a soft hole opens over the globe (which rises 2.5% into place under it), title and date follow .15 s later
+   on the navy, the cards .15 s after that while the rest of the navy lifts (ease-out, no overshoot, all within 1 s). The globe band is about as bright as the navy
+   and the darker top lifts while the bright cards come in, so the mean brightness stays level instead of dipping.
+   The handed flakes keep falling on their own canvas (under the type) and thin out one by one over 3 s */
+@property --hole{syntax:'<length>';inherits:false;initial-value:0px}
+.ar .fade{background:#2b3844;animation:sink .75s linear forwards}
+@keyframes hole{to{--hole:280px}}
+/* opacity of the navy outside the hole, measured at 390x844 so that the mean brightness never turns: it holds near .87 while the hole opens and the title
+   comes up, then goes with the cards (r31 hub_stills: from the AR's last frame 54.4 down to 52.5 without turning, 52.9 at rest) */
+@keyframes sink{0%{opacity:1}8%{opacity:.99}17%{opacity:.98}25%{opacity:.95}33%{opacity:.88}42%{opacity:.82}50%{opacity:.78}58%{opacity:.63}67%{opacity:.45}75%{opacity:.21}83%{opacity:.05}92%{opacity:.02}to{opacity:0}}.arsnow{z-index:3;pointer-events:none}
+.ar.go #gl{animation:rise .6s cubic-bezier(.2,.7,.3,1) backwards}@keyframes rise{from{transform:translate3d(0,2.5%,0)}}
+.ar .ui .title,.ar .ui .when{animation:wake .45s cubic-bezier(.2,.7,.3,1) .15s backwards}.ar .ui .pick{animation-delay:.3s}.ar .ui .again{animation-delay:.38s}
+.ar .wcard .c3d{animation:dealin .6s cubic-bezier(.2,.85,.3,1) .3s backwards}.ar .wcard:nth-child(2) .c3d{animation-delay:.38s}.ar .ui .choice+.choice{animation-delay:.3s}
+/* the entrance is CSS only (opacity and transform, on the compositor), so it runs even while the 3D scene is being built */
+.fade i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;animation:drift 1.25s linear var(--d) forwards}
+@keyframes drift{from{transform:translate3d(0,0,0);opacity:0}20%{opacity:.9}to{transform:translate3d(var(--dx),110px,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wcard .float,.wcard .c3d{animation:none}.fade{animation-duration:.4s}.fade i{display:none}.ui .when,.ui .pick,.ui .again{animation:none}.dim,.fadeable{transition-duration:.2s}}
+@media (max-height:700px){.title h1{font-size:58px}.choice img{aspect-ratio:2/1}}
+@media (orientation:portrait){
+ #gl,#snow,.arsnow,#hub{bottom:auto;height:100dvh}
+ #hub{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:start;gap:clamp(6px,1.2dvh,12px);
+  padding:max(14px,var(--st)) max(18px,env(safe-area-inset-right)) max(4px,var(--sb)) max(18px,env(safe-area-inset-left))}
+ #hub .title,#hub .pick,#hub .hand,#hub .again{position:static}
+ #hub .title{grid-row:1}
+ #hub .title h1{font-size:clamp(36px,min(13vw,7dvh),60px)}
+ #hub .title span{margin-top:clamp(4px,1dvh,10px);font-size:clamp(15px,4.4vw,19px)}
+ #hub .title .date{margin-top:clamp(4px,1dvh,10px);font-size:clamp(12px,3.5vw,15px);line-height:1.4}
+ #hub .hand{grid-row:3;padding:0;gap:clamp(8px,3vw,16px)}
+ #hub .choice{flex:1 1 0;min-width:0;max-width:210px}
+ #hub .choice .in{padding:7px 7px 9px}
+ #hub .choice img{height:clamp(44px,12dvh,105px);aspect-ratio:auto}
+ #hub .choice b{font-size:clamp(15px,4.5vw,20px)}
+ #hub .choice small{font-size:clamp(11px,3.3vw,14px);padding:0 2px}
+ #hub .hubmark{width:clamp(43px,14vw,66px);height:clamp(43px,14vw,66px);right:-8px;top:-12px}
+ #hub .again{grid-row:4}
+ #hub .again a{padding:8px 12px}
+}
+@media (orientation:landscape){
+ #gl,#snow,.arsnow,#hub,.veil,.fade{bottom:auto;height:100dvh}
+ .veil{background:linear-gradient(90deg,rgba(5,4,3,.68),rgba(5,4,3,.4) 24%,transparent 38%),
+  linear-gradient(180deg,rgba(5,4,3,.45),transparent 28%,transparent 56%,rgba(8,5,3,.72))}
+ #hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:8px;
+  padding:max(8px,var(--st)) max(16px,env(safe-area-inset-right)) max(8px,var(--sb)) max(16px,env(safe-area-inset-left))}
+ #hub .title,#hub .pick,#hub .hand,#hub .again{position:static}
+ #hub .title{grid-area:1/1/3/2;align-self:center}
+ #hub .title h1{font-size:clamp(28px,5vw,54px)}
+ #hub .title span{font-size:clamp(13px,2.1vw,18px);margin-top:6px}
+ #hub .title .date{font-size:clamp(12px,1.8vw,15px);margin-top:6px}
+ #hub .hand{grid-area:1/3;padding:0;gap:8px}
+ #hub .hand,#hub .pick,#hub .again{width:100%;max-width:320px;justify-self:center}
+ #hub .choice{flex:1 1 0;min-width:0;max-width:150px}
+ #hub .choice .in{padding:5px 5px 8px}
+ #hub .choice img{height:clamp(32px,17dvh,72px);aspect-ratio:auto}
+ #hub .choice b{font-size:clamp(12px,1.9vw,17px);padding:0}
+ #hub .choice small{font-size:clamp(10px,1.5vw,13px);padding:0}
+ #hub .hubmark{width:38px;height:38px;right:-5px;top:-8px}
+ #hub .again{grid-area:2/3}
+ #hub .again a{padding:8px 2px;font-size:13px}
+}
+#hub .choice .perf,#hub #w-show .perf{transform:none}
+#hub .choice .in{width:100%}
+#hub .choice b{color:#1d2440}
+#hub .choice small{line-height:1.45}
+#hub .again a{min-height:44px;display:inline-grid;place-items:center;color:#f3ebdd;text-shadow:0 1px 6px #000}
+.story{bottom:auto;height:100dvh;--story-edge:clamp(16px,5vw,24px)}
+.story::after,.story .flk{display:none}
+.story .whead,.story .read{left:0}
+.story .sub{padding-inline:var(--story-edge);padding-bottom:max(6px,var(--sb))}
+.story .col{margin-inline:calc(-1 * var(--story-edge));padding-inline:var(--story-edge)}
+.story .whead{padding-right:max(var(--story-edge),env(safe-area-inset-right));padding-left:var(--story-edge);gap:3px}
+.story .deck,.story .tab{font-size:clamp(13px,3.9vw,16px)}
+.story .deck{padding:0}
+.story .tab{padding-inline:clamp(5px,1.6vw,8px)}
+.story .bk{min-height:44px;display:grid;align-items:center}
+.story .sub h2{font-size:clamp(22px,6.1vw,29px);line-height:1.28}
+.story .sb p,.story.so .read .sb p{font-size:clamp(15px,4.15vw,18px);line-height:1.65}
+.story .sb .quote{font-size:clamp(17px,4.6vw,21px);line-height:1.45}
+.story .read.photo .ph{flex:none;height:clamp(116px,31dvh,290px);min-height:0;max-height:none;margin-bottom:clamp(12px,2dvh,19px)}
+.story.so .read{top:calc(var(--st) + 53px + clamp(12px,5dvh,45px))}
+.story .col>.tst{margin-top:6px}
+.story .col>.tst .pmark{top:-4px}
+.story .pn .nl{font-size:clamp(13px,3.8vw,15.5px);line-height:1.3}
+@media (orientation:landscape) and (max-height:500px){
+ .story.so .read{top:calc(var(--st) + 62px)}
+ .story .read.photo .ph{height:clamp(88px,34dvh,170px)}
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<section class="story" id="story" inert aria-label="원작과 공연 이야기">
+  <i class="flk" id="flk" aria-hidden="true"></i>
+  <div class="tst" aria-hidden="true"><span class="perf"><span class="in"><span class="sol">원작<br>1895</span></span></span><svg class="pmark " viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="i" cx="60" cy="60" r="38"/><path id="pmo" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" fill="none"/><text><textPath href="#pmo">레프 톨스토이 ✱ 주인과 일꾼 ✱</textPath></text><text class="m" x="60" y="65" text-anchor="middle">1895</text></svg></div>
+  <i class="edge" id="hl" aria-hidden="true"></i><i class="edge r" id="hr" aria-hidden="true"></i>
+  <header class="whead" id="whead">
+    <button class="deck live" id="deck">처음으로</button>
+    <nav class="tabs live" id="tabs" aria-label="원작과 공연"><button class="tab" data-w="orig">원작 소설</button><button class="tab" data-w="show">공연 정보</button></nav>
+    <a class="bk live" href="https://nol.yanolja.com/ticket/products/26014043" target="_blank" rel="noopener" aria-label="NOL 티켓에서 예매 (새 창)"><span>예매</span></a>
+  </header>
+  <i class="prog" id="prog" aria-hidden="true"><b></b></i>
+  <div class="read live" id="read">
+    <div class="sub" id="sub">
+      <div class="col" id="col">
+        <div class="ph" id="ph" role="group" aria-label="사진" hidden></div>
+        <p class="kick" id="cnt" aria-live="polite"></p>
+        <h2 id="sh"></h2>
+        <div class="sb" id="sb"></div>
+      </div>
+      <div class="pn" id="pn"><button id="prev" aria-label="이전 장">‹</button><button id="next" aria-label="다음 장">›</button></div>
+    </div>
+  </div>
+</section>
+<canvas id="snow"></canvas>
+
+<div class="ui" id="hub">
+  <div class="title fadeable"><h1>눈, 눈, 눈</h1><span>이자람 판소리</span><p class="date">2026. 12. 12. 토 – 13. 일 오후 4시<br>경기아트센터 대극장</p></div>
+  <div class="hand" id="hand">
+    <a class="choice press" id="w-orig" href="#orig-1"><span class="perf"><span class="in"><img src="web/cards/hub2-orig.webp" width="360" height="225" alt="레프 톨스토이 초상 사진"><b>원작 소설</b><small>줄거리와 등장인물</small></span></span></a>
+    <a class="choice press" id="w-show" href="#show-1"><span class="perf"><span class="in"><img src="web/cards/hub2-show.webp" width="360" height="225" alt="공연 사진: 소리꾼 이자람과 고수"><b>공연 정보</b><small>출연, 일정, 예매</small></span></span><svg class="pmark hubmark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="i" cx="60" cy="60" r="38"/><path id="pmh" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" fill="none"/><text><textPath href="#pmh">눈, 눈, 눈 ✱ 경기아트센터 대극장 ✱</textPath></text><text class="m" x="60" y="65" text-anchor="middle">12.12</text></svg></a>
+  </div>
+  <p class="again fadeable"><a href="../../ar_globe.html">엽서 다시 비추기</a></p>
+</div>
+
+<div class="fade" id="fade"></div>
+<script>
+/* up from black at first paint, without waiting for the 3D scene (it comes up on its own when ready).
+   ?from=ar: the AR page ends on black; a few small sharp flakes drift down through the black as it lifts */
+(()=>{const Q=new URLSearchParams(location.search),f=document.getElementById('fade'),b=document.body;
+ if(Q.has('still'))b.classList.add('still');const N=Q.has('nofade');if(N){b.classList.add('nofade');f.hidden=true}
+ if(Q.get('from')==='ar')b.classList.add('ar');
+ const AR=!N&&Q.get('from')==='ar',fz=AR&&!matchMedia('(prefers-reduced-motion: reduce)').matches?flurry(Object.assign(b.appendChild(document.createElement('canvas')),{className:'arsnow'})):null;
+ f.addEventListener('animationend',e=>{if(e.target===f&&e.animationName===(b.classList.contains('ar')?'sink':'lift'))f.hidden=true});
+ let shown;window.__shown=new Promise(r=>shown=r);
+ const show=()=>{fz?.start();shown();setTimeout(()=>b.classList.add('go'),2000)};   // the clock starts when the page is shown (a prerendered hub loads hidden). Never hold longer than 2 s (a slow phone then gets the old entrance: the globe fades in when ready)
+ Q.has('pre')?(window.__activate=show):document.prerendering?document.addEventListener('prerenderingchange',show,{once:true}):show();   // ?pre: the recorder loads the hub, waits for __loaded, then calls __activate() (Playwright cannot prerender)   // the clock starts when the page is shown (a prerendered hub loads hidden). Never hold the black longer than 2 s (a slow phone then gets the old entrance: the globe fades in when ready)
+ function flurry(cv){   // r26b: the AR's 2D snow, same drawing (ar_globe.js makeFlurry), started from the AR's last state
+  const g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),R=(a=1,c=0)=>c+Math.random()*(a-c);
+  const soft=document.createElement('canvas');soft.width=soft.height=32;{const x=soft.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32)}
+  let fl=[],w=2,T=0,fs=1,fc=1,run=false,last=0,age=0;
+  const load=()=>{let st=null;try{st=JSON.parse(sessionStorage.getItem('ar_flurry'))}catch{}
+   if(st?.fl?.length){fl=st.fl.map(([x,y,d,r,vy,ph,q,o])=>({x:x*W,y:y*H,d,r:r*dpr,vy:vy*dpr,ph,f:q,o}));w=st.w;T=st.T;fs=st.fs;fc=st.fc}
+   else fl=Array.from({length:680},()=>{const d=Math.random()**2.2;return{x:R(W),y:R(H),d,r:(.45+2.6*d*d)*dpr*R(1.4,.7),vy:(28+130*d)*dpr,ph:R(6.28),f:R(1.8,.5),o:R(1,.45)}})   // no hand-off: the AR's end density
+   for(const p of fl)p.te=R(3,.4)};   // r31: each flake leaves at its own time (fading .45 s), so only the density thins
+  const draw=now=>{if(!run)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;T+=dt;age+=dt;fl=fl.filter(p=>age<p.te+.45);if(!fl.length){run=false;cv.hidden=true;return}g.clearRect(0,0,W,H);g.fillStyle=g.strokeStyle='#fff';g.lineCap='round';const k=.012*Math.min(1,Math.max(0,(w-.7)/.3));
+   for(const p of fl){const near=p.d>.7,vx=(24*Math.sin(p.ph+T*p.f)*(.3+p.d)+26+120*w)*(.45+.75*p.d)*dpr,vy=p.vy*(1+.8*w);p.y+=vy*dt;p.x+=vx*dt;
+    if(p.y>H+30){p.y=-30;p.x=R(W)-.3*W*w}if(p.x>W+30){p.x=-30;p.y=R(H)}
+    g.globalAlpha=(near?.4:.3+.6*p.d/.7)*(fc>1?.6:1)*p.o*Math.min(1,(p.te+.45-age)/.45);const r=p.r*fs;
+    if(near||fc>1)g.drawImage(soft,p.x-2.2*r,p.y-2.2*r,4.4*r,4.4*r);else if(k>.002){g.lineWidth=2*r;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-vx*k,p.y-vy*k);g.stroke()}else{g.beginPath();g.arc(p.x,p.y,r,0,6.2832);g.fill()}}
+   requestAnimationFrame(draw)};
+  return{start(){if(run)return;load();run=true;requestAnimationFrame(draw)},stop(){run=false}}}
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const Q=new URLSearchParams(location.search),DPR=Math.min(devicePixelRatio,+(Q.get('dpr')||2)),reduce=Q.has('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+let TS=+(Q.get('ts')||1);   // ?ts=0.1 slows the scene clock (frame strips, with the CSS animations slowed to match)
+const FROM_AR=Q.get('from')==='ar',$=id=>document.getElementById(id),rad=THREE.MathUtils.degToRad;
+const R=new THREE.WebGLRenderer({canvas:$('gl'),alpha:true,antialias:true,powerPreference:'high-performance'});
+const EV=+(Q.get('ev')||1.35);
+R.setPixelRatio(DPR);R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=EV;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x000000,0);   // only the night uses it
+const FOV0=2*Math.atan(18/85)*180/Math.PI;   // 85 mm on a 36 mm vertical sensor, as in Blender
+const cam=new THREE.PerspectiveCamera(FOV0,1,.1,80);
+const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+const radial=(stops,n=256)=>canvasTex(n,n,g=>{const r=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);stops.forEach(([o,s])=>r.addColorStop(o,s));g.fillStyle=r;g.fillRect(0,0,n,n)});
+// Blender (x,y,z) -> three (x,z,-y)
+const B=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const FLOOR=-1.12,GY=-.47,SWAP=+(Q.get('swap')??.23);
+if(Q.has('bare'))document.body.classList.add('bare');   // the 3D scene alone, for card pictures
+function int(k,v){return Q.has(k)?+Q.get(k):v}
+
+/* ---------- the light: the hub's, always. r15: a chapter hides the globe instead of dimming it (r8-r14 turned it down there, ?dim) ---------- */
+const M={light:1,bulb:1};
+
+/* ---------- the globe (r6, r7): a Cycles still of the snow globe taken from this very camera (globe3d/hub_plate/<round>/plate.webp, plate.json).
+   Live on top of it: the snow in the water, a little glow on the candle flames and fairy lights that show in the still, and the far bulbs.
+   G stays at the origin and never turns; there the glass is radius 1, as in plate.json ---------- */
+const PLATE=window.__plate,G=new THREE.Group();scene.add(G);
+const img=new Image();img.src=PLATE+'plate.webp';const imgP=img.decode();   // shown only once decoded
+document.body.style.setProperty('--room',`url("${img.src}")`);
+const pj=await fetch(PLATE+'plate.json').then(r=>r.json());
+// where the snow settles: plate.json "ground" = one height (a flat floor), an {n,r,h} height grid, or a grid file beside the still; else the diorama's
+// snowfield (globe/ground.json): r3 and r4 check it against its own snowfield (plate.json ground_check: match, mean 0.0001)
+const gsrc=pj.ground,ground=typeof gsrc==='number'?{n:2,r:1,h:[gsrc,gsrc,gsrc,gsrc]}:gsrc?.h?gsrc:
+  await fetch(typeof gsrc==='string'?new URL(gsrc,new URL(PLATE,location.href)):'globe/ground.json').then(r=>r.json());
+await imgP;
+// the still lies on a plane through the globe's centre, square to the view. From the camera it was rendered with, it covers exactly the rendered square;
+// on other screen shapes the camera only moves along the same line, so the still scales with the snow
+const [FW,FH]=pj.frame.css,PC3=pj.camera_three,ref=new THREE.PerspectiveCamera(PC3.fov_deg,FW/FH,.1,80),fwd=new THREE.Vector3().fromArray(PC3.direction).normalize();
+ref.position.fromArray(PC3.position);ref.lookAt(ref.position.clone().add(fwd));ref.setViewOffset(FW,FH,0,PC3.view_offset_y_css,FW,FH);ref.updateProjectionMatrix();ref.updateMatrixWorld();
+const plateAt=([u,v])=>{const pc=pj.frame.place_css,x=pc.left+u/pj.image.w*(pc.w??pc.size),y=pc.top+v/pj.image.h*(pc.h??pc.size),
+  d=new THREE.Vector3(x/FW*2-1,1-y/FH*2,.5).unproject(ref).sub(ref.position);return ref.position.clone().addScaledVector(d,-ref.position.dot(fwd)/d.dot(fwd))};
+const plateQ=[[0,0],[pj.image.w,0],[0,pj.image.h],[pj.image.w,pj.image.h]].map(plateAt);
+const pgeo=new THREE.BufferGeometry().setFromPoints(plateQ);pgeo.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,0,0,1,0],2));pgeo.setIndex([0,2,1,2,3,1]);
+const roomGeo=new THREE.BufferGeometry();
+roomGeo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(24),3));
+roomGeo.setAttribute('uv',new THREE.Float32BufferAttribute([.025,1,.24,1,.76,1,.975,1,.025,0,.24,0,.76,0,.975,0],2));
+roomGeo.setIndex([0,4,1,4,5,1,1,5,2,5,6,2,2,6,3,6,7,3]);
+const ptex=new THREE.Texture(img);ptex.colorSpace=THREE.SRGBColorSpace;ptex.anisotropy=4;ptex.needsUpdate=true;
+const plateMat=new THREE.MeshBasicMaterial({map:ptex,toneMapped:false,depthTest:false,depthWrite:false,
+ blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+ blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+plateMat.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  vec2 edge = min(vMapUv, 1.0 - vMapUv);
+  diffuseColor.a *= smoothstep(0.015, 0.06, edge.y);`);
+};
+const plate=new THREE.Mesh(roomGeo,plateMat);plate.renderOrder=-1;plate.frustumCulled=false;G.add(plate);
+function fitRoom(camera){
+ const mid=pj.image.h*.5,left=plateAt([0,mid]).project(camera).x,right=plateAt([pj.image.w,mid]).project(camera).x;
+ // Extend the room around the protected center, keeping the globe and its base at their authored proportions.
+ const edges=[Math.min(.025,(-1.05-left)/(right-left)),.24,.76,Math.max(.975,(1.05-left)/(right-left))];
+ const pos=roomGeo.attributes.position;
+ for(let i=0;i<8;i++){const p=plateAt([edges[i%4]*pj.image.w,i>=4?pj.image.h:0]);pos.setXYZ(i,p.x,p.y,p.z)}
+ pos.needsUpdate=true;
+}
+// the candle flames and fairy lights that show in the still (plate.json visible) flicker and twinkle a little over their own light in it
+const glowTex=radial([[0,'rgba(255,236,200,.9)'],[.1,'rgba(255,190,110,.45)'],[.35,'rgba(255,140,60,.1)'],[1,'rgba(255,110,40,0)']],128);
+const fairyTex=radial([[0,'rgba(255,230,180,1)'],[.12,'rgba(255,190,110,.55)'],[.4,'rgba(255,150,70,.08)'],[1,'rgba(255,120,50,0)']],64);
+const lamp=(map,col,px,r,k,ph,sp)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map,color:new THREE.Color(...col),blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false}));
+  s.position.copy(plateAt(px));s.scale.setScalar(r);s.userData={r,k,ph,sp};s.renderOrder=3;G.add(s);return s};
+const glows=pj.flames.filter(f=>f.visible).map((f,i)=>lamp(glowTex,[1.2,.8,.45],f.px,int('fr',.075),int('fk',.5),i*1.37));
+const twinkles=pj.fairies.filter(f=>f.visible).map((f,i)=>lamp(fairyTex,[1.3,.95,.6],f.px,int('lr',.055),int('lk',.55),i*2.17,1.5+(i*7%5)*.4));
+
+/* fine powder snow and glitter in the water. The water is a lens (IOR 1.33, radius 1), so each flake is drawn where the still shows that point.
+   Paraxial, one refracting surface: a point at depth z along the line to the camera comes up at depth 1+s' with its side offset times m
+   (s=1-z, s'=1/(.33-1.33/s), m=-1.33s'/s); on the 31 candle flames in plate.json that lands 0.4 css px off on average (r3, r4; 0.8 on r1).
+   Flakes the lens would carry past the rim fade out, and so do flakes reaching the snowfield: the still's own snow takes them over
+   (a settled flake would otherwise sit on a figure that stands in front of it in the still) */
+// r13: more snow (1800 -> 3200 flakes, and the settled ones keep coming back as a steady fall), fading in where they start
+const N=int('n',3200),NG=Math.round(N*.05),P=new Float32Array(N*3),V=new Float32Array(N*3),seed=new Float32Array(N),kind=new Float32Array(N),lift=new Float32Array(N).fill(1),fin=new Float32Array(N).fill(1);
+const RAD=.86,GN=ground.n,GR=ground.r,GH=ground.h;
+function groundAt(x,z){const u=THREE.MathUtils.clamp((x+GR)/(2*GR)*(GN-1),0,GN-1.001),v=THREE.MathUtils.clamp((z+GR)/(2*GR)*(GN-1),0,GN-1.001),i=u|0,j=v|0,fu=u-i,fv=v-j;
+  const h=(a,b)=>GH[b*GN+a];return (h(i,j)*(1-fu)+h(i+1,j)*fu)*(1-fv)+(h(i,j+1)*(1-fu)+h(i+1,j+1)*fu)*fv+.004}
+for(let i=0;i<N;i++){seed[i]=Math.random();kind[i]=i<NG?1:0;
+  let x,y,z;do{x=(Math.random()*2-1)*RAD;y=GY+.05+Math.random()*(RAD-GY);z=(Math.random()*2-1)*RAD}while(Math.hypot(x,y,z)>RAD||y<groundAt(x,z)+.03);P.set([x,y,z],i*3)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(P,3));sg.setAttribute('seed',new THREE.BufferAttribute(seed,1));sg.setAttribute('kind',new THREE.BufferAttribute(kind,1));sg.setAttribute('lift',new THREE.BufferAttribute(lift,1));sg.setAttribute('fin',new THREE.BufferAttribute(fin,1));
+const flakeU={uPx:{value:1},uT:{value:0},uMax:{value:20*DPR},uK:{value:1},uL:{value:1},uA:{value:int('fa',.8)}};
+const flakes=new THREE.Points(sg,new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:flakeU,
+ vertexShader:`attribute float seed,kind,lift,fin;uniform float uPx,uT,uMax,uK,uL;varying float vS,vK,vTw,vA;
+  void main(){vec3 a=normalize(cameraPosition);float z=dot(position,a),s=1.-z,sp=1./(.33-1.33/s),m=-1.33*sp/s;vec3 l=(position-z*a)*m;
+   vec4 mv=modelViewMatrix*vec4((1.+sp)*a+l,1.);gl_Position=projectionMatrix*mv;
+   float d=mix(.005+seed*seed*.011,.007+seed*.006,kind);gl_PointSize=min(uMax,max(1.6,uPx*d*m/-mv.z*uK*mix(.85,1.5,smoothstep(-.4,.8,z)))*mix(1.,2.6,kind));
+   vS=seed;vK=kind;vA=smoothstep(.97,.86,length(l))*smoothstep(0.,.04,lift)*fin*uL;vTw=pow(.5+.5*sin(uT*(2.+seed*7.)+seed*60.),8.);}`,
+ fragmentShader:`uniform float uA;varying float vS,vK,vTw,vA;void main(){vec2 c=gl_PointCoord-.5;float r=length(c);
+  if(vK<.5){gl_FragColor=vec4(vec3(1.25),smoothstep(.5,.15,r)*(.7+vS*.3)*uA*vA);}
+  else{float star=max(smoothstep(.05,0.,abs(c.x))*smoothstep(.5,0.,abs(c.y)),smoothstep(.05,0.,abs(c.y))*smoothstep(.5,0.,abs(c.x)));
+   gl_FragColor=vec4(vec3(2.4,2.1,1.7),(smoothstep(.16,0.,r)+star*.9)*(.1+.9*vTw)*vA);}}`}));
+flakes.frustumCulled=false;flakes.renderOrder=4;G.add(flakes);
+// r13, like a real snow globe: snowRate keeps a steady fall going (settled flakes come back from above); E is the whirl, up to EMAX; TILT is how hard
+// the snow leans to the low side, SWIRL how hard turning the phone (or a drag) stirs it
+let E=0,lastTouch=0,snowRate=int('rate',.2),Emin=0;const EMAX=2.4,TILT=int('tilt',3),SWIRL=int('swirl',3.6);
+// a shake throws everything up, the snow lying on the ground hardest, into a whirl that calms over 6-8 s
+function shake(k){E=Math.min(EMAX,E+k);lastTouch=simT;for(let i=0;i<N;i++){const g=kind[i]?1.3:1,low=lift[i]<.03?1.7:1;
+  V[i*3]+=(Math.random()-.5)*k*2.4*g;V[i*3+1]+=(.25+Math.random())*k*2.4*g*low;V[i*3+2]+=(Math.random()-.5)*k*2.4*g}}
+
+/* r14: a shake (on the hub also a tap on the globe) makes the horse rear, with the AR postcard's entrance effect: a thin ring of light runs out over
+   the floor from the base and the glass rim flashes, on two drum beats (궁, then 딱 .18 s later: the AR's second beat at its r34 pace), and the snow.
+   Not again until .8 s after the horse is down; the snow answers every shake. The horse: Cycles frames of this still (globe3d/hub_plate/rear_r1,
+   32 frames at 24 fps in one 8x4 sheet, fetched once the hub is up and idle), laid over the still at their crop with a 12 px feathered edge, under
+   the live snow, only while it plays; the frame goes by the clock. Not fetched yet: rings, flash and snow only, and the first shake fetches it.
+   r16: reduced motion no longer mutes these. The visitor makes them happen (shake, tap, drag), so they play as asked; what moves by itself still calms */
+const rearV5=/\/r5\/$/.test(PLATE);
+const FX={t0:-99,rearAt:-99,lock:-99,n:0,popped:true,pending:false,tex:null,busy:false,force:null,
+  crop:rearV5?[871.75,871.5,542.5,510]:[684,385,1085,1020],fps:24,frames:32,
+  sheet:rearV5?PLATE+'rear_atlas.webp':/\/r4\/$/.test(PLATE)?PLATE+'../rear_r1/atlas.webp':null,
+  // [when s, 궁, flash, ring s, reach, colour, flash decay]: 궁 big and warm, 딱 small, quick and cool (ar_globe.js HITS[2] at RATE .82)
+  beats:[[0,1,.75,.55,1,[1,.93,.8],4.9],[.18,0,.3,.3,.6,[.82,.92,1],11.5]],R0:1.36,R1:2.5};   // the ring runs from just outside the base's widest (1.36) to 2.5
+const fxQuad=([x,y,w,h])=>{const g=new THREE.BufferGeometry().setFromPoints([[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(plateAt));g.setAttribute('uv',pgeo.attributes.uv);g.setIndex([0,2,1,2,3,1]);return g};
+const fxMesh=(geo,u,frag,order,add)=>{const m=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthTest:false,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,
+  vertexShader:'varying vec2 vUv,vP;void main(){vUv=uv;vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 vUv,vP;'+frag+'\n#include <colorspace_fragment>\n}'}));m.renderOrder=order;m.frustumCulled=false;G.add(m);return m};
+FX.u={uMap:{value:null},uK:{value:0},uL:{value:1},uA:{value:0},uF:{value:new THREE.Vector2(12/FX.crop[2],12/FX.crop[3])},uIn:{value:new THREE.Vector2(.002,.002)}};
+FX.horse=fxMesh(fxQuad(FX.crop),FX.u,`uniform sampler2D uMap;uniform float uK,uL,uA;uniform vec2 uF,uIn;
+ void main(){vec2 q=clamp(vec2(vUv.x,1.-vUv.y),uIn,1.-uIn),e=smoothstep(vec2(0.),uF,vUv)*smoothstep(vec2(0.),uF,1.-vUv);
+  gl_FragColor=vec4(texture2D(uMap,vec2((mod(uK,8.)+q.x)/8.,(floor(uK/8.)+q.y)/4.)).rgb*uL,e.x*e.y*uA);`,0);
+// the floor: the base's front foot shows at row 1858 of the still, straight below the centre, 1.285 in front of it
+FX.floor=pj.floor_three_y??(()=>{const d=plateAt([pj.sphere.centre_px[0],1858]).sub(ref.position);return ref.position.y+d.y*(1.285-ref.position.z)/d.z})();
+FX.rings=FX.beats.map(()=>{const u={uR:{value:1},uO:{value:0},uC:{value:new THREE.Color()}},m=fxMesh(new THREE.PlaneGeometry(7,7).rotateX(-Math.PI/2),u,`uniform float uR,uO;uniform vec3 uC;
+ void main(){float d=length(vP),w=max(.028*uR,fwidth(d)),a=exp(-pow((d-uR)/w,2.))*uO*(1.-step(vP.y,0.)*smoothstep(1.42,1.3,abs(vP.x)));   // the back of the ring goes behind the base
+  gl_FragColor=vec4(uC,a);`,1,true);m.position.y=FX.floor;m.userData.u=u;return m});
+// the glass rim, as the still has its outline (sphere.silhouette_bbox_px); not where the garland and the base cover the glass
+FX.fu={uO:{value:0},uL:{value:1}};
+{const s=pj.sphere.silhouette_bbox_px,r=(s[2]-s[0])/2*1.15;FX.rim=fxMesh(fxQuad([(s[0]+s[2])/2-r,(s[1]+s[3])/2-r,2*r,2*r]),FX.fu,`uniform float uO,uL;
+ void main(){vec2 q=(vUv*2.-1.)*1.15;float d=length(q),a=(.6*exp(-pow((d-.99)/.02,2.))+.25*pow(smoothstep(.5,.99,d),3.)*step(d,.99))*smoothstep(-.66,-.42,q.y)*uO;
+  gl_FragColor=vec4(vec3(1.,.97,.92)*uL,a);`,5,true)}
+function startRear(){FX.rearAt=simT;FX.lock=simT+FX.frames/FX.fps+.25;FX.pending=false}
+function fx(){
+  const t=simT;if(t<FX.lock)return;
+  FX.t0=t;FX.n++;FX.popped=false;
+  if(FX.tex)startRear();else{FX.pending=!!FX.sheet;FX.lock=t+.55;FX.load()}
+}
+function fxStep(t){const w=t-FX.t0,L=M.light;let fl=0;
+  FX.beats.forEach(([d,kung,g,dur,reach,col,dec],i)=>{const v=w-d,u=v/dur,m=FX.rings[i],U=m.userData.u;
+    if(!kung&&v>=0&&!FX.popped){FX.popped=true;shake(.3)}   // 딱: the snow jumps once more, as in the AR
+    m.visible=u>=0&&u<1;if(m.visible){U.uR.value=FX.R0+(FX.R1-FX.R0)*reach*(1-(1-u)**3);U.uO.value=.5*(1-u)**2;U.uC.value.setRGB(...col).multiplyScalar(L)}
+    if(v>=0)fl+=g*Math.exp(-v*dec)});
+  FX.fu.uO.value=fl;FX.fu.uL.value=L;FX.rim.visible=fl>.004;
+  const k=FX.force??Math.floor((t-FX.rearAt)*FX.fps);FX.horse.visible=!!FX.tex&&k>=0&&k<FX.frames;
+  if(FX.horse.visible){FX.u.uK.value=k;FX.u.uL.value=L;FX.u.uA.value=1}}
+// once the hub is up: fetched, decoded off the main thread and put on the GPU ahead of the first shake. Like the still (r8), the sheet is first
+// resampled in high quality to the size the crop takes on screen, so the horse is as sharp as the still around it and drawn 1:1 (bilinear from the
+// 368 px cells left it softer, and aliased at 1x). 13 MB on the GPU at 2x; the decoded sheet and the canvas are let go
+// ponytail: resampled once for the screen it loads on; after a resize it is scaled by the GPU until the next visit
+FX.load=()=>{if(!FX.sheet||FX.tex||FX.busy)return;FX.busy=true;
+  fetch(FX.sheet).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>createImageBitmap(b)).then(bm=>{
+    const n=pcv.width,cw=Math.round(FX.crop[2]*n/pj.image.w),ch=Math.round(FX.crop[3]*n/pj.image.h);let src=bm;
+    if(n&&cw<bm.width/8){src=document.createElement('canvas');src.width=cw*8;src.height=ch*4;const g=src.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bm,0,0,src.width,src.height)}
+    const t=new THREE.Texture(src);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
+    R.initTexture(t);FX.u.uMap.value=t;FX.u.uIn.value.set(.5/(src.width/8),.5/(src.height/4));bm.close?.();if(src!==bm)src.width=src.height=1;FX.tex=t;
+    if(FX.pending&&!S.w)startRear();else FX.pending=false;
+  }).catch(()=>{FX.busy=false;FX.pending=false})};
+
+
+/* Christmas lights far behind, thrown out of focus (the Blender bulbs, at the same places) */
+const bokTex=canvasTex(128,128,(g,n)=>{const r=g.createRadialGradient(64,64,0,64,64,64);[[0,'rgba(255,255,255,.9)'],[.5,'rgba(255,255,255,.95)'],[.56,'rgba(255,255,255,.42)'],[.66,'rgba(255,255,255,.12)'],[1,'rgba(255,255,255,0)']].forEach(([o,s])=>r.addColorStop(o,s));g.fillStyle=r;g.fillRect(0,0,n,n)});
+let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+const bok=[];
+for(let i=0;i<(pj.room?0:26);i++){const a=i/26,red=i%5===0,green=i%7===3;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bokTex,color:new THREE.Color(red?0xff4a36:green?0x5fe07a:0xffc98a).multiplyScalar(int('bulb',1.7)),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  s.position.copy(B((a-.5)*24+(rnd()*2-1),36+(rnd()*12-4),int('by',-.9)+Math.sin(a*Math.PI)*2.5+(rnd()*2.4-1.2)));
+  const d=s.position.distanceTo(new THREE.Vector3(0,2.2,15));s.scale.setScalar(d*.0185);s.userData={ph:i*1.9,k:1};scene.add(s);bok.push(s)}
+
+/* ---------- the chapters (r12): plain 해요체. Each title says what the chapter is about, with its subject named; tag is the chapter's name,
+   beside the arrow that leads to it. Copy as set on 11/19 from 00_공연정보 (NOL 상세); the ending of the story is not told ---------- */
+const CH={
+ orig:{name:'원작',ch:[
+  {h:'톨스토이의 「주인과 일꾼」',tag:'원작 소개',b:'<p>「전쟁과 평화」\u2060를 쓴\u00a0레프 톨스토이가 1895년, 말년에 발표한 단편 소설입니다.</p><h3>등장인물</h3><p>엽서 속\u00a0썰매에 탄\u00a0두\u00a0사람과 말이 이야기의 주인공입니다.</p><dl class="cast"><dt>바실리</dt><dd>이익을 먼저 챙기는 상인</dd><dt>니키타</dt><dd>주인을 묵묵히 따르는 일꾼</dd><dt>제티</dt><dd>썰매를 끄는 충직한 말</dd></dl>'},
+  {h:'1800년대 러시아의 겨울',tag:'러시아의 겨울',b:'<p>1800년대 러시아, 성탄 축제가 한창인 한겨울입니다.</p><p>이야기는 성\u00a0니콜라이 축일 다음\u00a0날,\u00a0한\u00a0농가에서 시작됩니다.</p><h3>숲을 사러 떠나는 길</h3><p>상인 바실리는 고랴츠키노 숲을 사서 큰돈을 남길 생각에 마음이 급합니다.</p><p>일꾼 니키타와 함께 썰매를 타고 서둘러 길을 나섭니다.</p>'},
+  {h:'눈보라 속에서 길을 잃다',tag:'눈보라 속에서',b:'<p>눈이 두껍게 쌓여 썰매는 자꾸 길을 벗어납니다.</p><p>숲\u00a0대신 이웃 마을 그리슈키노에 닿고, 잠시\u00a0쉬었다가 다시 길을 나섭니다.</p><h3>해가 진\u00a0뒤</h3><p>바람은 더\u00a0거세지고, 두\u00a0사람은 들판에서 또\u00a0길을 잃습니다.</p><p>그다음 이야기는 공연에서 이어집니다.</p>'}]},
+ show:{name:'공연',ch:[
+  {h:'판소리 《눈,\u00a0눈,\u00a0눈》',tag:'작품 소개',pic:{src:'web/show/s1.webp',alt:'흰\u00a0연기 속에 선\u00a0소리꾼 이자람과, 오른쪽에서 소리북을 치는 고수 이준형',cap:'2025년 LG아트센터 서울 초연',mx:1.2},b:'<p>톨스토이의 단편 「주인과 일꾼」\u2060을 판소리로 옮긴 작품입니다.</p><p>소리꾼 이자람이 극본을 쓰고 소리를 지었으며, 2025년 LG아트센터 서울에서 초연했습니다.</p><dl class="info"><dt>일정</dt><dd>12월 12–13일(토·일) 오후 4시</dd><dt>장소</dt><dd>경기아트센터 대극장</dd></dl><p class="quote">광활한 설원, 하룻밤 사이 펼쳐지는 생의 노래</p>'},
+  {h:'아비뇽 페스티벌 초청',tag:'아비뇽 페스티벌',pic:{src:'web/show/s2.webp',alt:'2026년 아비뇽 페스티벌 무대에서 흰\u00a0부채를 들고 노래하는 이자람',cap:'2026년 아비뇽 페스티벌 공연',pos:'30% 30%',mx:1},b:'<p>이자람 창작 판소리의 정수라는 평을 받으며 국내외 투어를 이어 가고 있습니다.</p><p>2026년 아비뇽 페스티벌에서도 현지 관객과 평단의 호평을 받았습니다.</p><ol class="years"><li><b>2025</b>LG아트센터 서울 초연</li><li><b>2025~</b>국내외 투어</li><li><b>2026</b>제80회 아비뇽 페스티벌 공식 초청</li></ol>'},
+  {h:'소리꾼과 고수, 두\u00a0사람의 무대',tag:'소리꾼과 고수',pic:{src:'web/show/s3b.webp',alt:'부채를 든\u00a0소리꾼 이자람과 오른쪽 소리북 앞에 앉은 고수 이준형',cap:'<span>소리꾼 이자람</span><span>고수 이준형</span>',pos:'45% 45%',mx:1.05,f:'brightness(1.18) contrast(1.04)'},b:'<p>소리꾼 한\u00a0사람이 노래와 말로 모든 인물을 연기하고, 고수는 소리북으로 장단을 맞춥니다.</p><p>무대는 비워 두고, 빛과 색으로 장면을 채웁니다.</p><dl class="info"><dt>출연</dt><dd>소리꾼 이자람, 고수 이준형</dd></dl>'},
+  {h:'소리꾼 이자람',tag:'소리꾼 이자람',pic:{src:'web/show/s4.webp',alt:'부채를 쥔\u00a0팔을 뻗고 노래하는 이자람',cap:'부채를 들고 소리하는 이자람',pos:'15% 20%',mx:1.05},b:'<p>열\u00a0살에 판소리를 시작해 오정숙, 송순섭 명창에게 전통 판소리 다섯\u00a0바탕을 배웠습니다.</p><p>연극과 뮤지컬 무대에 서고, 음악감독과 작곡가로도 활동합니다.</p><dl class="crew"><dt>뮤지컬</dt><dd>〈서편제〉 송화 역. 더\u00a0뮤지컬 어워즈, 한국뮤지컬어워즈 여자주연상</dd><dt>연극</dt><dd>〈프리마 파시〉, 〈오셀로〉</dd></dl>'},
+  {h:'이자람의 창작 판소리',tag:'창작 판소리',pic:[{src:'web/show/w1.webp',w:256,h:480,alt:'〈사천가〉 무대의 이자람. 초록 저고리에 줄무늬 긴\u00a0치마',cap:'사천가',pos:'50% 25%'},{src:'web/show/w2.webp',w:256,h:480,alt:'〈억척가〉 무대의 이자람. 단추 달린 윗옷을 입고 팔을 뻗는다',cap:'억척가',pos:'50% 30%'},{src:'web/show/w3.webp',w:256,h:480,alt:'〈노인과 바다〉 무대. 푸른 소용돌이 빛\u00a0아래 선\u00a0이자람과 고수',cap:'노인과 바다',pos:'50% 60%'}],b:'<p>외국의 희곡과 소설을 판소리로 새로\u00a0짓고 직접 부릅니다.</p><p>〈사천가〉\u2060와 〈억척가〉\u2060는 국내외 여러 극장과 페스티벌에 초청되었습니다.</p><ol class="years"><li><b>2007</b><span>사천가<small>브레히트 희곡 원작</small></span></li><li><b>2011</b><span>억척가<small>초연 전석 매진, 전\u00a0회차 기립 박수</small></span></li><li><b>2019</b><span>노인과 바다<small>헤밍웨이 소설 원작</small></span></li></ol>'},
+  {h:'고수 이준형',tag:'고수 이준형',pic:{sar:'5/2',mx:1,src:'web/show/s6.webp',alt:'소리북 앞에 앉아 북채를 든\u00a0고수 이준형',cap:'소리북을 치는 고수 이준형'},b:'<p>고수는 소리꾼 곁에서 북으로 장단을 맞추고, 흥을 돋우는 추임새로 소리를 받쳐 줍니다.</p><p>이준형은 국가무형유산 판소리 고법\u2060(북\u00a0반주) 이수자입니다.</p><dl class="crew"><dt>판소리</dt><dd>〈노인과 바다〉, 〈이방인의 노래〉</dd><dt>창극</dt><dd>〈변강쇠 점\u00a0찍고 옹녀〉, 〈소녀가〉</dd><dt>콘서트</dt><dd>정재일 〈Listen〉, 〈김덕수전〉</dd><dt>음악감독</dt><dd>사물놀이 ‘느닷’</dd></dl>'},
+  {h:'만든 사람들',tag:'만든 사람들',pic:{pos:'52% 45%',z:1.25,mx:1.2,sar:'5/2',src:'web/show/s7b.webp',alt:'어두운 빈\u00a0무대, 빛이 고인 자리에 선\u00a0소리꾼과 고수',cap:'빛으로 채운 빈\u00a0무대'},b:`<dl class="crew"><dt>작·작창·소리</dt><dd>이자람</dd><dt>고수</dt><dd>이준형</dd><dt>연출</dt><dd>박지혜(양손프로젝트)</dd><dt>시노그래퍼</dt><dd>여신동</dd><dt>원작</dt><dd>레프 톨스토이</dd></dl>
+   <div class="fine"><img src="web/ggac-logo-pos.png" alt="경기아트센터" width="92" height="21"><small>사진 LG아트센터, 완성플레이그라운드, © Christophe Raynaud de Lage / Festival d’Avignon</small><small>본\u00a0콘텐츠는 생성형 AI를 활용하여 제작되었으며, 기획·검수·편집은 제작팀이 수행하였습니다.<br>제작 팀\u00a0눈여겨봄</small></div>`},
+  {h:'',tag:'12월 12–13일',b:`<div class="tkt"><div class="tk"><p class="tk-show">이자람 판소리 《눈,\u00a0눈,\u00a0눈》</p><p class="tk-date sol">12월 12–13일</p><p class="tk-time">토·일\u00a0오후 4시</p><p class="tk-venue">경기아트센터 대극장</p>
+   <table class="tk-tbl"><tr><td>R석</td><td>5만 원</td></tr><tr><td>S석</td><td>4만 원</td></tr><tr><td>A석</td><td>3만 원</td></tr><tr><td>만원의 행복석</td><td>1만 원</td></tr><tr><td>관람 시간</td><td>약\u00a0125분(휴식 15분 포함)</td></tr></table>
+   <div class="tk-stub"><a class="book" href="https://nol.yanolja.com/ticket/products/26014043" target="_blank" rel="noopener">NOL 티켓에서 예매하기<span hidden> (새\u00a0창)</span></a><small>만\u00a07세 이상 관람</small></div></div><svg class="pmark tkmark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="i" cx="60" cy="60" r="38"/><path id="pmt" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" fill="none"/><text><textPath href="#pmt">경기아트센터 ✱ 대극장 ✱ 오후 4시 ✱</textPath></text><text class="m" x="60" y="65" text-anchor="middle">12.12</text></svg></div>`}]}};
+
+/* ---------- camera: a tween between framings. The hub framing is the Blender one: (0,-15,2.2), 8 degrees down ---------- */
+const LOOK=new THREE.Vector3(0,2.2-15*Math.tan(rad(8)),0),BACK=new THREE.Vector3(0,2.2,15).sub(LOOK);
+const D0=BACK.length();BACK.normalize();
+const HUB_OY=+(Q.get('hoy')||.115),HUB_K=+(Q.get('hk')||1.14);   // the globe sits higher and a little further back, so the two cards stand clear of its base
+const landscapeHub=matchMedia('(orientation:landscape)');
+const viewport=()=>$('gl').getBoundingClientRect();
+const PT={};
+function frameFor(s){const {width:w,height:h}=viewport(),c=s?.cam,oy=s?.oy??HUB_OY;
+  if(!c&&landscapeHub.matches&&!Q.has('hoy')&&!Q.has('hk')){
+    const diameter=Math.min(w*.33,h*.62),distance=Math.hypot(1,h/(diameter*Math.tan(rad(FOV0/2))));
+    return{p:LOOK.clone().addScaledVector(BACK,distance),l:LOOK.clone(),f:FOV0,oy:.045};
+  }
+  if(!c&&!landscapeHub.matches&&!Q.has('hoy')&&!Q.has('hk')){
+    const title=document.querySelector('#hub .title'),top=title.offsetTop+title.offsetHeight,bottom=$('hand').offsetTop;
+    const diameter=Math.max(1,Math.min(w*.75,(bottom-top)*.74)),tf=Math.tan(rad(FOV0/2));
+    const distance=Math.hypot(1,h/(diameter*tf));
+    return{p:LOOK.clone().addScaledVector(BACK,distance),l:LOOK.clone(),f:FOV0,oy:.5-(top+(bottom-top)*.43)/h};
+  }
+  if(!c||c.hub){const need=1.36/(Math.tan(rad(FOV0/2))*w/h);return{p:LOOK.clone().addScaledVector(BACK,Math.max(D0,need)*(c?.k||HUB_K)),l:LOOK.clone(),f:FOV0,oy}}
+  const at=Array.isArray(c.at)?new THREE.Vector3(...c.at):PT[c.at].clone(),az=rad(c.az),el=rad(c.el);
+  return{p:at.clone().add(new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(c.d)),l:at,f:c.f,oy}}
+const C=frameFor(null);let tw=null;
+// the camera travels on a sphere round the globe's centre, so a move between two framings never passes through a figure
+function camTo(s,now){const b=frameFor(s);if(now||reduce){Object.assign(C,b);tw=null;return}
+  const sa=new THREE.Spherical().setFromVector3(C.p),sb=new THREE.Spherical().setFromVector3(b.p);let dth=sb.theta-sa.theta;dth-=Math.round(dth/(2*Math.PI))*2*Math.PI;
+  tw={a:{p:C.p.clone(),l:C.l.clone(),f:C.f,oy:C.oy},b,sa,sb,dth,t0:simT,d:1.1+Math.min(1,C.p.distanceTo(b.p)/5)*.4}}
+const SPH=new THREE.Spherical();
+const ease=x=>(1-Math.cos(Math.PI*x))/2;
+
+const OUT='cubic-bezier(.23,1,.32,1)',IO='cubic-bezier(.77,0,.175,1)',DRAWER='cubic-bezier(.32,.72,0,1)';
+const run=(el,kf,o)=>el.animate(kf,{fill:'both',...o});
+const done=a=>a.finished.catch(()=>{});
+const wait=ms=>document.documentElement.animate(null,{duration:ms}).finished;   // on the animation clock, so it keeps step with the cards (and with slowed captures)
+const box2=el=>el.getBoundingClientRect();
+
+/* ---------- the DOM ---------- */
+addEventListener('keydown',()=>document.documentElement.classList.add('kbd'),true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
+const hub=$('hub'),story=$('story'),whead=$('whead'),read=$('read'),sub=$('sub'),sb=$('sb'),ph=$('ph'),col=$('col'),flk=$('flk'),deck=$('deck'),tabs=$('tabs'),prev=$('prev'),next=$('next');
+let S={w:null,c:null},busy=false,snowA=0,snowTo=0;
+const RISE='cubic-bezier(.2,.8,.2,1)',SINK='cubic-bezier(.45,0,.9,.45)',HOME='translate3d(0,0,0)';
+function fillSub(w,c){const W=CH[w],k=W.ch[c];$('cnt').textContent=`${W.name} ${c+1} / ${W.ch.length}`;$('sh').innerHTML=k.h;$('sb').innerHTML=k.b;col.scrollTop=0;
+  prev.setAttribute('aria-label',!c&&w==='orig'?'처음으로':'이전 장');NX=c<W.ch.length-1?[w,c+1]:w==='orig'?['show',0]:null;const nl=!NX?'':NX[0]!==w?'공연 정보':W.ch[c+1].tag;
+  next.disabled=false;NL=nl;label();prev.innerHTML=`‹<span class="nl">이전</span>`;prev.style.visibility=!c&&w==='orig'?'hidden':'';for(const b of tabs.children)b.setAttribute('aria-current',b.dataset.w===w);fillPh(k);count(w,c);story.classList.toggle('so',w==='orig');stamp(w,c);prog(w,c)}
+// r49: 원작's letter stamp and its postmark change with the chapter
+const STAMPS=[['원작<br>1895','레프 톨스토이 ✱ 주인과 일꾼 ✱','1895'],['러시아<br>겨울','고랴츠키노 숲 ✱ 길을 나서다 ✱','겨울'],['들판<br>눈보라','그리슈키노 ✱ 길 잃은 밤 ✱','밤']];
+// r53: the line under the top bar fills with the chapters read on this side
+function prog(w,c){const g=$('prog'),n=CH[w].ch.length;if(g.parentNode!==col)col.insertBefore(g,$('cnt'));if(g.children.length!==n)g.innerHTML='<b></b>'.repeat(n);[...g.children].forEach((b,i)=>b.classList.toggle('on',i<=c))}
+function stamp(w,c){const t=document.querySelector('.tst');if(t.parentNode!==col)col.prepend(t);if(w!=='orig')return;const s=STAMPS[c]||STAMPS[0];t.querySelector('.in span').innerHTML=s[0];t.querySelector('textPath').textContent=s[1];t.querySelector('.m').textContent=s[2]}
+// r38: the band's flakes, one per chapter of this side, the current one gold
+function count(w,c){const n=CH[w].ch.length;if(flk.dataset.w!==w){flk.dataset.w=w;
+  flk.innerHTML=Array.from({length:n},(_,i)=>`<svg viewBox='0 0 12 12' style='top:${(14+72*i/(n-1)+[0,2.6,-1.8,3.2,-2.4,1.4,-.8,2][i%8]).toFixed(2)}%'><path d='M6 0v12M.8 3l10.4 6M.8 9l10.4-6'/></svg>`).join('')}
+  [...flk.children].forEach((e,i)=>e.classList.toggle('on',i===c))}
+const pics=k=>k?.pic?[].concat(k.pic):[],fetched=new Set();
+const PMK=`<svg class="pmark phmark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="i" cx="60" cy="60" r="38"/><path id="pmp" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" fill="none"/><text><textPath href="#pmp">경기아트센터 ✱ 눈, 눈, 눈 ✱</textPath></text><text class="m" x="60" y="65" text-anchor="middle">12.12</text></svg>`;   // r44: every stage photo franked with the show's date
+function fillPh(k){const ps=pics(k);ph.hidden=!ps.length;ph.style.setProperty('--mx',ps.length>1?1.6:ps[0]?.mx||4/3);read.classList.toggle('photo',!!ps.length);ph.classList.toggle('tri',ps.length>1);
+  ph.innerHTML=`<div class='pf'><div class='pi'>${ps.map(p=>`<div><img src='${p.src}' alt='${p.alt}' width='${p.w||768}' height='${p.h||480}' decoding='async'${p.pos||p.ar||p.sar||p.z||p.f?` style='${p.pos?`object-position:${p.pos};`:''}${p.ar?`--pa:${p.ar};`:''}${p.sar?`--pas:${p.sar};`:''}${p.z?`transform:scale(${p.z});transform-origin:${p.pos||'50% 50%'}`:''}${p.f?`;filter:${p.f}`:''}'`:''}><span class='cap' aria-hidden='true'>${p.cap}</span></div>`).join('')}</div></div>`+PMK;
+  for(const p of NX?pics(CH[NX[0]].ch[NX[1]]):[])if(!fetched.has(p.src)){fetched.add(p.src);new Image().src=p.src}}
+// r15: the words sit at one fixed place (CSS); they scroll only if they ever outgrow the screen, the cut lines fading at the foot. NX: where the right arrow goes
+let NX=null;
+// r42: the right arrow reads on. While the words go on below the fold it says 더 보기 and it, the right half, the arrow key and a swipe scroll
+// them; at their end it names the next chapter and turns the page. The first chapter ever opened says once that the right half works too
+let NL='';   // r43: no one-off hint (it took the arrow's words; the arrows say where they go)
+function label(){const m=col.classList.contains('more');
+  next.innerHTML=m?`<span class="nl">더 보기</span><svg class="dn" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4"/></svg>`:`<span class="nl">${NL?`다음 · ${NL}`:'처음으로'}</span><i class="go" aria-hidden="true"></i>`;
+  next.setAttribute('aria-label',m?'아래로 더 보기':NL?`다음: ${NL}`:'처음으로')}
+const more=()=>{col.classList.toggle('more',col.scrollTop+col.clientHeight<col.scrollHeight-2);label()};col.addEventListener('scroll',more,{passive:true});
+const readOn=()=>col.scrollBy({top:col.clientHeight*.75,behavior:reduce?'auto':'smooth'});
+const CARD='cubic-bezier(.7,0,.25,1)';   // r38: the card sliding in and out
+function place(w){if(w)more()}
+// r15: a chapter is words only. away() hides the globe (html.txt: the 3D canvas and the 2D snow; .35 s, at once if now) and, once it is out of
+// sight, paused stops the 3D loop: no snow simulation, no drawing, no sensors. back() shows it and starts the loop again
+const root=document.documentElement;let paused=false,looping=true;
+function away(now){root.classList.toggle('sw',!now);root.classList.add('txt');if(now)paused=true}
+function back(now){root.classList.toggle('sw',!now);root.classList.remove('txt');paused=false;
+  if(!looping){looping=true;Object.assign(FX,{t0:-99,rear:false,popped:true});requestAnimationFrame(frame)}}   // a rear cut off by a chapter does not finish later
+const words=()=>[document.querySelector('.tst'),ph,$('cnt'),$('sh'),sb];
+const clear=els=>els.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+
+/* hub -> a chapter: the hub's date, title and cards sink away, the globe fades out where it stands (r15) and the words come straight up */
+async function enter(w,c,instant){S.w=w;S.c=c;fillSub(w,c);place(w,c,instant);story.inert=false;hub.inert=true;
+  if(instant||reduce){away(1);hub.classList.add('off');hub.style.visibility='hidden';story.classList.add('on');return}
+  away();story.classList.add('on');const sink=run(hub,[{opacity:1,transform:HOME},{opacity:0,transform:'translate3d(0,24px,0)'}],{duration:220,easing:SINK});
+  const a=[run(story,[{transform:'translate3d(101%,0,0)',filter:'brightness(.62)'},{transform:HOME,filter:'brightness(1)'}],{duration:600,easing:'cubic-bezier(.22,.7,.2,1)'})];   // r41: lit as it lands
+  await done(sink);hub.style.visibility='hidden';clear([hub]);await Promise.all(a.map(done));clear([story]);paused=true}
+/* chapter -> chapter (or across to the other side): the words change in place (r15: the globe stays hidden, its loop asleep) */
+async function turnTo(w,c,instant){S.w=w;S.c=c;
+  if(instant||reduce){fillSub(w,c);place(w,c,true);return}
+  await Promise.all(words().map(e=>done(run(e,[{opacity:1},{opacity:0}],{duration:140,easing:OUT}))));
+  fillSub(w,c);clear(words());place(w,c);
+  const a=words().map((e,i)=>run(e,[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:HOME}],{duration:320,delay:120+i*70,easing:OUT}));
+  await Promise.all(a.map(done));clear(words())}
+async function leave(instant){S.w=S.c=null;story.inert=true;place(null,0,instant);
+  const end=()=>{story.classList.remove('on');clear([story,hub]);hub.classList.remove('off');hub.style.visibility='';hub.inert=false};
+  if(instant||reduce){back(1);end();return}
+  back();const out=run(story,[{transform:HOME},{transform:'translate3d(104%,0,0)'}],{duration:560,easing:CARD});   // r38: the card slides back out to the right, the room behind it
+  hub.classList.remove('off');hub.style.visibility='';
+  await Promise.all([done(out),done(run(hub,[{opacity:0,transform:'translate3d(0,24px,0)'},{opacity:1,transform:HOME}],{duration:420,delay:220,easing:RISE}))]);end()}
+
+/* ---------- navigation: #orig-3. Chapters replace one another in the same history entry, so back always leads to the start ---------- */
+const parse=h=>{const m=/^#(orig|show)(?:-(\d))?$/.exec(h??location.hash);if(!m)return[null,null];const n=CH[m[1]].ch.length;return[m[1],Math.min(n,Math.max(1,+(m[2]||1)))-1]};
+let chain=Promise.resolve();
+function go([w,c],instant){busy=true;chain=chain.then(async()=>{busy=true;
+  if(!w){if(S.w)await leave(instant)}
+  else if(!S.w)await enter(w,c,instant);
+  else if(w!==S.w||c!==S.c)await turnTo(w,c,instant);
+  busy=false}).catch(e=>{console.error(e);busy=false})}
+function open(w,c=0){if(busy)return;history.pushState({d:1},'',`#${w}-${c+1}`);go([w,c])}
+function turn(w,c){if(busy||!S.w||c<0||c>=CH[w].ch.length)return;history.replaceState(history.state,'',`#${w}-${c+1}`);go([w,c])}
+function home(){if(history.state?.d===1)history.back();else{history.replaceState(null,'',location.pathname+location.search);go([null,null])}}
+addEventListener('popstate',()=>go(parse()));
+$('w-orig').onclick=e=>{e.preventDefault();open('orig')};$('w-show').onclick=e=>{e.preventDefault();open('show')};
+deck.onclick=home;
+tabs.onclick=e=>{const b=e.target.closest('.tab');if(b&&b.dataset.w!==S.w)turn(b.dataset.w,0)};
+prev.onclick=()=>flip(-1);next.onclick=()=>col.classList.contains('more')||NX?flip(1):home();
+$('sb').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const [w,c]=parse(a.getAttribute('href'));if(w)turn(w,c)});
+addEventListener('keydown',e=>{if(!S.w)return;if(e.key==='Escape'){e.preventDefault();home()}else if(e.key==='ArrowRight')flip(1);else if(e.key==='ArrowLeft')flip(-1)});
+
+/* touch that feels like paper: a pressed hub card sinks and leans toward the finger */
+$('hand').addEventListener('pointerdown',e=>{const b=e.target.closest('.press');if(!b||reduce)return;
+  const tilt=ev=>{const r=box2(b),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;
+    b.style.transform=`perspective(700px) rotateX(${(-y*9).toFixed(2)}deg) rotateY(${(x*11).toFixed(2)}deg) scale(.965)`};
+  b.classList.add('down');tilt(e);
+  const mv=ev=>tilt(ev),upf=()=>{b.classList.remove('down');b.style.transform='';removeEventListener('pointermove',mv);removeEventListener('pointerup',upf);removeEventListener('pointercancel',upf)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',upf);addEventListener('pointercancel',upf)});
+
+/* the 3D scene: the globe itself never moves. A drag stirs the snow inside it; on the hub a tap shakes it.
+   r13: in a chapter the screen under the top bar is two halves, like a story: a tap (under 10px, under 350ms) on the right half goes on, on the
+   left half back. Buttons, links and tabs keep their own action; a long sideways swipe turns the page too. r15: only the hub's drag stirs the snow */
+let drag=null;
+const stir=(dx,dy)=>{const k=.07;spin.y=THREE.MathUtils.clamp(spin.y+dx*k,-10,10);spin.x=THREE.MathUtils.clamp(spin.x+dy*k,-10,10)};
+addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.press')||S.w&&e.clientY<whead.getBoundingClientRect().bottom)return;   // the top bar is neither half
+ drag={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,moved:0,t0:performance.now()}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.hypot(dx,dy);if(!S.w)stir(dx,dy);Object.assign(drag,{x:e.clientX,y:e.clientY})});
+addEventListener('pointerup',()=>{askSensors();if(!drag)return;const dx=drag.x-drag.x0,dy=drag.y-drag.y0,tap=drag.moved<10&&performance.now()-drag.t0<350;
+  if(S.w&&tap)halfTap(drag.x0<innerWidth/2?-1:1);
+  else if(S.w&&Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3)flip(dx<0?1:-1);
+  else if(!S.w&&tap){
+    const globeTap=onGlobe(drag.x0,drag.y0);
+    shake(globeTap?1.3:.8);
+    if(globeTap)fx();
+  }
+  drag=null});
+// r14: the globe on screen: the glass circle, and the base under it (its foot 1.48 radii below the centre, its widest 1.36 out)
+const onGlobe=(x,y)=>{const {width:w,height:h}=viewport(),c=new THREE.Vector3().project(cam),t=new THREE.Vector3(0,1,0).project(cam),cx=(c.x+1)/2*w,cy=(1-c.y)/2*h,r=cy-(1-t.y)/2*h;
+  return Math.hypot(x-cx,y-cy)<r*1.03||Math.abs(x-cx)<r*1.36&&y>cy&&y<cy+r*1.5};
+addEventListener('pointercancel',()=>drag=null);
+addEventListener('touchend',()=>askSensors(),{capture:true,passive:true});   // iOS counts touchend as the touch that may ask
+// the chapters run as one line: 원작 1..6 then 공연 1..6. Back from 원작 1 is the hub; on from 공연 6 is nothing
+function flip(d){if(!S.w||busy)return;if(d>0){if(col.classList.contains('more'))readOn();else if(NX)turn(...NX);return}   // r42: read on first
+  if(S.c)turn(S.w,S.c-1);else if(S.w==='show')turn('orig',CH.orig.ch.length-1);else home()}
+function halfTap(d){if(d>0&&!NX&&!col.classList.contains('more'))return;if(!reduce)run($(d>0?'hr':'hl'),[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:300,easing:'ease-out'});flip(d)}
+
+/* phone sensors, like holding a real snow globe */
+const fallDir=new THREE.Vector2(0,-1),spin=new THREE.Vector3();
+let asked=false,lastJolt=0;
+const needsAsk=typeof window.DeviceMotionEvent?.requestPermission==='function';
+const sensorsAsk=()=>Promise.all([window.DeviceMotionEvent,window.DeviceOrientationEvent].map(C=>C?.requestPermission?.()));
+function askSensors(){if(asked||!needsAsk)return;asked=true;sensorsAsk().catch(()=>{})}
+if(needsAsk)sensorsAsk().then(r=>{if(r.every(s=>s==='granted'))asked=true}).catch(()=>{});   // no touch: granted only if already allowed
+addEventListener('deviceorientation',e=>{if(e.beta==null)return;
+  const b=rad(e.beta),g=rad(e.gamma||0);
+  const dx=Math.cos(b)*Math.sin(g),dy=-Math.sin(b),w=Math.hypot(dx,dy);
+  const k=THREE.MathUtils.smoothstep(w,.1,.4),th=Math.atan2(dx,-dy),a=Math.sign(th)*Math.min(Math.PI,Math.abs(th)*1.7);fallDir.set(Math.sin(a)*k,-(1-k)-Math.cos(a)*k).normalize()});
+addEventListener('devicemotion',e=>{if(S.w)return;   // r15: no shake or stir in a chapter
+  const a=e.acceleration;if(a){const m=Math.hypot(a.x||0,a.y||0,a.z||0),now=performance.now();   // r13: a light shake is enough (2.2 m/s², was 5), and it throws harder
+    if(m>2.2&&now-lastJolt>90){lastJolt=now;shake(Math.min(1.1,(m-2.2)*.11));if(m>3.5)fx()}}
+  const r=e.rotationRate;if(r){const k=-Math.PI/180;spin.set((r.beta||0)*k,(r.gamma||0)*k,(r.alpha||0)*k)}});
+
+/* snow outside the globe: in a world it keeps falling over the table, so the scene and the cards share one weather */
+const sc=$('snow'),sx=sc.getContext('2d'),SDPR=Math.min(DPR,1.5);
+const sdisc=radial([[0,'rgba(255,255,255,1)'],[.35,'rgba(255,255,255,.8)'],[1,'rgba(255,255,255,0)']],32).image;
+let WIN=null,TB=null;const SILL=.41;   // r36: the sill's top, as a share of the room still's height
+const sflakes=Array.from({length:reduce?24:70},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()**2*2.6,v:.018+Math.random()*.03,ph:Math.random()*6.3,a:.35+Math.random()*.45}));
+function drawSnow(dt,t){snowA+=(snowTo-snowA)*Math.min(1,dt*2.2);if(snowA<.01&&snowTo===0){if(sc.dataset.on){sx.clearRect(0,0,sc.width,sc.height);delete sc.dataset.on}return}
+  const {width:w,height:h}=viewport();if(sc.width!==Math.round(w*SDPR)||sc.height!==Math.round(h*SDPR)){sc.width=Math.round(w*SDPR);sc.height=Math.round(h*SDPR)}
+  sc.dataset.on=1;sx.setTransform(SDPR,0,0,SDPR,0,0);sx.clearRect(0,0,w,h);
+  if(WIN){sx.save();sx.beginPath();sx.rect(0,0,w,WIN.y);sx.arc(WIN.cx,WIN.cy,WIN.r,0,6.2832);sx.clip('evenodd')}
+  for(const f of sflakes){if(!reduce){f.y+=f.v*dt*(1+f.r*.3);f.x+=Math.sin(t*.7+f.ph)*.0006;if(f.y>1.03){f.y=-.03;f.x=Math.random()}}
+    sx.globalAlpha=f.a*snowA;const r=f.r*(WIN?1.2:2);sx.drawImage(sdisc,f.x*w-r,f.y*h-r,2*r,2*r)}
+  sx.globalAlpha=1;if(WIN)sx.restore();
+  if(TB){sx.save();sx.globalCompositeOperation='destination-out';sx.translate(TB.cx,TB.cy);sx.scale(TB.rx/TB.ry,1);   // r41: a soft hole under the title
+   const g=sx.createRadialGradient(0,0,0,0,0,TB.ry);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.75,'rgba(0,0,0,.9)');g.addColorStop(1,'rgba(0,0,0,0)');
+   sx.fillStyle=g;sx.fillRect(-TB.ry,-TB.ry,2*TB.ry,2*TB.ry);sx.restore()}}
+
+/* ---------- layout ---------- */
+const probe=cam.clone(),pcv=document.createElement('canvas');
+let viewWidth=0,viewHeight=0,plateResize;
+function layout(){const {width:w,height:h}=viewport();
+  if(w===0||h===0)return;
+  if(w!==viewWidth||h!==viewHeight){viewWidth=w;viewHeight=h;R.setSize(w,h,false)}
+  const f=frameFor(null);probe.aspect=w/h;probe.fov=f.f;probe.position.copy(f.p);probe.lookAt(f.l);probe.setViewOffset(w,h,0,f.oy*h,w,h);probe.updateProjectionMatrix();probe.updateMatrixWorld();
+  fitRoom(probe);
+  // keep the bright bulbs out from behind the date and the title: those few are turned right down
+  const hot=[...document.querySelectorAll('.when,.title')].map(box2),tf=Math.tan(rad(probe.fov/2));
+  for(const b of bok){const v=b.position.clone().project(probe),x=(v.x+1)/2*w,y=(1-v.y)/2*h,r=b.scale.x*.3*(h/2)/(probe.position.distanceTo(b.position)*tf);
+    b.userData.k=hot.some(q=>x+r>q.left-26&&x-r<q.right+26&&y+r>q.top-20&&y-r<q.bottom+20)?.1:1;b.material.opacity=b.userData.k}
+  if(pj.room){const Y=v=>(1-v.y)/2*h,c=new THREE.Vector3().project(probe),t=new THREE.Vector3(0,1,0).project(probe);
+   WIN={y:Y(plateAt([0,pj.image.h*SILL]).project(probe)),cx:(c.x+1)/2*w,cy:Y(c),r:(Y(c)-Y(t))*1.03};
+   const tr=document.querySelector('.title').getBoundingClientRect();TB={cx:tr.left+tr.width/2,cy:tr.top+tr.height/2,rx:tr.width/2+56,ry:tr.height/2+40}}
+  if(S.w)more();
+  // r8: the still is resampled once, in high quality, to the size it takes on screen and drawn 1:1. The GPU's mipmaps left it soft (the tag's small print)
+  {const n=Math.round((plateQ[3].clone().project(probe).x-plateQ[0].clone().project(probe).x)/2*w*DPR);
+   clearTimeout(plateResize);
+   if(n>0&&(ptex.image!==pcv||n!==pcv.width)){
+    const resample=()=>{pcv.width=n;pcv.height=Math.round(n*pj.image.h/pj.image.w);const g=pcv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,pcv.width,pcv.height);
+     ptex.dispose();ptex.image=pcv;ptex.generateMipmaps=false;ptex.minFilter=THREE.LinearFilter;ptex.needsUpdate=true};
+    if(ptex.image===pcv)plateResize=setTimeout(resample,180);else resample();
+   }}
+  if(tw)tw.b=frameFor(null);else camTo(null,true)}
+new ResizeObserver(layout).observe($('gl'));document.fonts?.ready.then(layout);
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock(),Y=new THREE.Vector3(0,1,0),off=new THREE.Vector3();
+let simT=0,glOn=false;
+let projectionWidth,projectionHeight,projectionFov,projectionOffset;
+function frame(){if(paused&&glOn){looping=false;return}
+  const dt=Math.min(clock.getDelta(),.05)*TS,t=simT+=dt;flakeU.uT.value=t;
+  const sp=spin.length();if(sp>.4){E=Math.min(EMAX,E+sp*dt*.8);lastTouch=t}spin.multiplyScalar(Math.exp(-dt*4));
+  E=Math.max(Emin,E*Math.exp(-dt*.45));
+  for(let i=0;i<N;i++){const j=i*3;let x=P[j],y=P[j+1],z=P[j+2];
+    const s=seed[i],sw=E*1.3*(.6+s),fall=kind[i]?.16:.4*(.4+s);
+    V[j]+=(-z*sw+fallDir.x*TILT*(.5+s*.6)+(spin.y*z-spin.z*y)*SWIRL)*dt;V[j+2]+=(x*sw+(spin.x*y-spin.y*x)*SWIRL)*dt;V[j+1]+=(fallDir.y*fall+E*.16*Math.sin(t*2+s*20)+(spin.z*x-spin.x*z)*SWIRL)*dt;
+    const dr=Math.exp(-dt*(2.1-E*.7));V[j]*=dr;V[j+1]*=dr;V[j+2]*=dr;
+    x+=V[j]*dt+Math.sin(t*.6+s*40)*.024*dt;y+=V[j+1]*dt;z+=V[j+2]*dt+Math.cos(t*.5+s*30)*.024*dt;
+    const r=Math.hypot(x,y,z);if(r>RAD){x*=RAD/r;y*=RAD/r;z*=RAD/r;V[j]*=-.3;V[j+1]*=-.3;V[j+2]*=-.3}
+    const gy=groundAt(x,z);
+    if(y<gy){if(snowRate&&Math.random()<snowRate*dt){   // the night keeps snowing: settled flakes go back up top
+        const a=Math.random()*6.283,q=Math.sqrt(Math.random())*.8;x=Math.cos(a)*q;z=Math.sin(a)*q;y=Math.sqrt(RAD*RAD-q*q)*(.45+Math.random()*.5);V[j]=V[j+1]=V[j+2]=0;fin[i]=0}
+      else{y=gy;V[j+1]=0;V[j]*=.3;V[j+2]*=.3;if(Math.abs(fallDir.x)>.3&&Math.random()<dt*.15){V[j+1]=.2+Math.random()*.25;V[j]+=fallDir.x*.3}}}
+    fin[i]=Math.min(1,fin[i]+dt*.8);lift[i]=y-gy;P[j]=x;P[j+1]=y;P[j+2]=z}
+  sg.attributes.position.needsUpdate=sg.attributes.lift.needsUpdate=sg.attributes.fin.needsUpdate=true;
+  for(const s of twinkles){const u=s.userData,f=.35+.65*Math.max(0,Math.sin(t*u.sp+u.ph));s.material.opacity=f*u.k*M.light}
+  for(const g of glows){const u=g.userData,f=.85+.15*Math.sin(t*7+u.ph)*Math.sin(t*3.3+u.ph);g.material.opacity=f*u.k*M.light;g.scale.setScalar(u.r*(1+.08*f))}
+  bok.forEach(b=>{b.material.opacity=(reduce?1:.85+.15*Math.sin(t*.8+b.userData.ph))*b.userData.k*M.bulb;b.visible=M.bulb>.004});
+  if(tw){const k=ease(Math.min(1,(t-tw.t0)/tw.d));SPH.set(tw.sa.radius+(tw.sb.radius-tw.sa.radius)*k,tw.sa.phi+(tw.sb.phi-tw.sa.phi)*k,tw.sa.theta+tw.dth*k);C.p.setFromSpherical(SPH);C.l.lerpVectors(tw.a.l,tw.b.l,k);C.f=tw.a.f+(tw.b.f-tw.a.f)*k;C.oy=tw.a.oy+(tw.b.oy-tw.a.oy)*k;if(k>=1)tw=null}
+  off.copy(C.p).sub(C.l);cam.position.copy(C.l).add(off);cam.lookAt(C.l);
+  const w=viewWidth,h=viewHeight;
+  if(w!==projectionWidth||h!==projectionHeight||C.f!==projectionFov||C.oy!==projectionOffset){
+    projectionWidth=w;projectionHeight=h;projectionFov=C.f;projectionOffset=C.oy;
+    cam.fov=C.f;cam.setViewOffset(w,h,0,C.oy*h,w,h);
+    flakeU.uPx.value=h*DPR/(2*Math.tan(rad(C.f/2)));
+  }
+  fxStep(t);R.render(scene,cam);if(!glOn){glOn=true;$('gl').classList.add('on');document.body.classList.add('go')}
+  drawSnow(dt,t);
+  requestAnimationFrame(frame);
+}
+// shaders compile off the main thread where the browser can, so the page keeps moving
+await R.compileAsync(scene,cam).catch(()=>{});
+layout();
+scene.traverse(o=>{for(const m of [].concat(o.material??[]))for(const v of Object.values(m))if(v?.isTexture)R.initTexture(v)});   // r26b: every texture on the GPU before the first frame (the hub must be up within .2 s of the curtain)
+{const [w,c]=parse();if(w){history.replaceState({d:0},'',location.href);go([w,c],true)}}
+R.render(scene,cam);   // r26b: one hidden draw ahead (#gl is still at opacity 0 under the navy): the first frame after the curtain no longer stalls 60 ms
+window.__loaded=true;if(Q.has('pre'))await window.__shown;
+requestAnimationFrame(frame);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!Q.has("still"))shake(FROM_AR?1.3:1);window.__readyAt=performance.now();window.__ready=true;
+  setTimeout(()=>(window.requestIdleCallback||setTimeout)(FX.load,{timeout:3000}),2500);
+  // r38: the card's back is drawn once, just off screen, so the first tap does not wait 140 ms for the paper and the words to be laid out
+  setTimeout(()=>{if(S.w||busy)return;fillSub('orig',0);story.style.transform='translate3d(101%,0,0)';story.classList.add('on');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{story.style.transform='';if(!S.w)story.classList.remove('on')}))},1200);
+  // r12: the fonts come in slices by character; the chapters' own slices load now, so a title never shows first in a stand-in face
+  {const t=Object.values(CH).flatMap(W=>W.ch.map(k=>k.h+k.b)).join('').replace(/<[^>]+>/g,'');
+   for(const f of ['500 30px Solmoe','17px "Pretendard Variable"','600 17px "Pretendard Variable"'])document.fonts?.load(f,t).catch(()=>{})}}));
+window.__shake=shake;
+// __fx(): seconds since the last effect, sheet loaded, effects started, lock left, horse frame shown (-1 none). __rear(k): hold frame k (null lets go)
+window.__fx=()=>({t:+(simT-FX.t0).toFixed(4),loaded:!!FX.tex,n:FX.n,lock:+Math.max(0,FX.lock-simT).toFixed(3),k:FX.horse.visible?FX.u.uK.value:-1,ring:FX.rings.map(m=>m.visible?+m.userData.u.uR.value.toFixed(3):0),flash:+FX.fu.uO.value.toFixed(3)});window.__rear=k=>{FX.force=k};window.__CH=CH;window.__PT=PT;
+// __show(null): hub; __show('orig',2): the third 원작 chapter. Same path as a tap.
+window.__show=(w,i)=>{if(!w)return home();if(!S.w)return open(w,i??0);turn(w,i??0)};
+window.__state=()=>({...S,busy,tw:!!tw,cam:C.p.toArray().map(v=>+v.toFixed(2)),sleep:!looping,frames:R.info.render.frame});window.__ts=v=>TS=v;
+// checks: the globe's pose and the camera must never change; v is the snow's mean speed. plate: the still's top-left and bottom-right on screen;
+// sph: the globe's centre and top as the live 3D (snow, glows) sees them, to set against where the still has them (plate.json sphere.centre_px, top_px)
+const scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]};
+window.__probe=()=>{let v=0,air=0,vx=0,lx=0;for(let i=0;i<N;i++){const j=i*3;v+=Math.abs(V[j])+Math.abs(V[j+1])+Math.abs(V[j+2]);if(lift[i]>.04&&fin[i]>.5){air++;vx+=V[j];if(P[j]<0)lx++}}return{air,vx:+(vx/(air||1)).toFixed(4),left:+(lx/(air||1)).toFixed(3),rot:G.rotation.toArray().slice(0,3),pos:G.position.toArray(),cam:cam.position.toArray(),fall:fallDir.toArray(),spin:spin.toArray(),v:v/N,E,plate:[plateQ[0],plateQ[3]].map(scr),sph:[new THREE.Vector3(),new THREE.Vector3(0,1,0)].map(scr),img:[pj.image.w,pj.image.h],sphPx:[pj.sphere.centre_px,pj.sphere.top_px]}};
+</script>
+</body>
+</html>

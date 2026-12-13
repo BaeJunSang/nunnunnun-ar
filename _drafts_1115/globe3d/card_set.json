@@ -1,0 +1,7 @@
+{
+  "_note": "스노우볼 구성: AR(js/ar_globe.js)과 허브(_drafts_1115/proto/globe.html)가 같이 읽는다. 경로는 08_AR웹 기준. base = 받침 GLB(있으면 scene.glb의 옛 받침 몸통 clay/goldleaf/redlacquer/gold를 빼고 이것을 놓는다), wreath = false면 받침 둘레 화환(pine, holly, berry, cone, pinecore, fairy, wire, velvet, bauble_*)을 뺀다, lidY = 유리 덮개가 앉는 받침 윗면 높이(기본 -0.58, AR ?lidcheck로 확인). 마커와 앞면 사진, 클린 플레이트는 AR의 CARDS[0](img, mind, plate, matte, at, s)",
+  "layout": "_drafts_1115/globe3d/layout_card.json",
+  "base": null,
+  "wreath": true,
+  "lidY": -0.58
+}

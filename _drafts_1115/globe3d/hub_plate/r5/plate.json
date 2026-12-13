@@ -1,0 +1,2043 @@
+{
+ "_note": "Cycles hub plate r5: r4 in the v9 postcard room (the table, candles, props and the night window behind, the postcard's shallow focus), the frame widened to HUB_WIDE from the web hub's own camera. Pixel coordinates are in this image (origin top left). css = the same point in the 390x844 hub frame the camera was taken from. three = three.js world coordinates (the globe group G is at the origin with no turn or scale). Flames and fairy lights are where they show in the image: the flames inside the globe through the water lens (refraction traced, IOR 1.33), visible = not behind needles, figures or the base (r3 on: at least 2 of 7 traced points on the flame reach the camera; clear = the share that does).",
+ "image": {
+  "png": "plate.png",
+  "webp": "plate.webp",
+  "w": 2145,
+  "h": 2743,
+  "bit_depth_png": 16,
+  "edge_black_px": 48
+ },
+ "frame": {
+  "css": [
+   390,
+   844
+  ],
+  "render_px_per_css": 3.25,
+  "full_render_px": [
+   2145,
+   2743
+  ],
+  "crop_in_full_render_px": [
+   0,
+   0,
+   2145
+  ],
+  "place_css": {
+   "left": -135.0,
+   "top": 0.0,
+   "w": 660.0,
+   "h": 844.0
+  }
+ },
+ "room": true,
+ "floor_three_y": -1.12146,
+ "sphere": {
+  "radius_three": 1.0,
+  "centre_three": [
+   0,
+   0,
+   0
+  ],
+  "top_three": [
+   0,
+   1,
+   0
+  ],
+  "centre_px": [
+   1072.5,
+   1090.16
+  ],
+  "top_px": [
+   1072.5,
+   716.29
+  ],
+  "centre_css": [
+   195.0,
+   335.433
+  ],
+  "top_css": [
+   195.0,
+   220.396
+  ],
+  "centre_css_three_check": [
+   195.0,
+   335.433
+  ],
+  "top_css_three_check": [
+   195.0,
+   220.396
+  ],
+  "silhouette_bbox_px": [
+   697.09,
+   714.86,
+   1447.91,
+   1465.69
+  ],
+  "silhouette_diameter_px": 750.8
+ },
+ "camera_three": {
+  "position": [
+   0,
+   2.4951357528750218,
+   17.099999999999994
+  ],
+  "direction": [
+   -0.0,
+   -0.1391731009600655,
+   -0.9902680687415704
+  ],
+  "fov_deg": 23.913168486298265,
+  "view_offset_y_css": 97.06,
+  "near": 0.1,
+  "blender_lens_mm": 85.0,
+  "blender_sensor_fit": "VERTICAL 36 mm",
+  "blender_shift_y": -0.11500000208616257,
+  "max_css_px_error": 3.986126077393237e-05
+ },
+ "flames": [
+  {
+   "name": "Sphere",
+   "px": [
+    1325.67,
+    1209.06
+   ],
+   "css": [
+    272.898,
+    372.018
+   ],
+   "three": [
+    0.43375,
+    -0.26686,
+    -0.418
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by needles_fir"
+  },
+  {
+   "name": "Sphere.001",
+   "px": [
+    1001.32,
+    1199.38
+   ],
+   "css": [
+    173.098,
+    369.04
+   ],
+   "three": [
+    -0.12085,
+    -0.26686,
+    -0.54458
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.002",
+   "px": [
+    1006.56,
+    1211.29
+   ],
+   "css": [
+    174.711,
+    372.705
+   ],
+   "three": [
+    -0.12085,
+    -0.26686,
+    -0.29142
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.003",
+   "px": [
+    1112.69,
+    1217.78
+   ],
+   "css": [
+    207.366,
+    374.702
+   ],
+   "three": [
+    0.07708,
+    -0.26686,
+    -0.13357
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.004",
+   "px": [
+    1244.51,
+    1215.83
+   ],
+   "css": [
+    247.926,
+    374.102
+   ],
+   "three": [
+    0.3239,
+    -0.26686,
+    -0.1899
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 54.5
+  },
+  {
+   "name": "Sphere.005",
+   "px": [
+    999.76,
+    1172.93
+   ],
+   "css": [
+    172.618,
+    360.902
+   ],
+   "three": [
+    -0.12602,
+    -0.21708,
+    -0.49456
+   ],
+   "visible": true,
+   "clear": 0.286,
+   "note": "partly behind needles_fir",
+   "peak_vs_around": 119.0
+  },
+  {
+   "name": "Sphere.006",
+   "px": [
+    1026.77,
+    1185.86
+   ],
+   "css": [
+    180.929,
+    364.88
+   ],
+   "three": [
+    -0.08497,
+    -0.21708,
+    -0.25619
+   ],
+   "visible": false,
+   "clear": 0.143,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.007",
+   "px": [
+    1138.68,
+    1191.59
+   ],
+   "css": [
+    215.363,
+    366.643
+   ],
+   "three": [
+    0.127,
+    -0.21708,
+    -0.13966
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.008",
+   "px": [
+    1260.65,
+    1187.5
+   ],
+   "css": [
+    252.892,
+    365.385
+   ],
+   "three": [
+    0.35026,
+    -0.21708,
+    -0.23273
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.009",
+   "px": [
+    1318.08,
+    1177.16
+   ],
+   "css": [
+    270.563,
+    362.203
+   ],
+   "three": [
+    0.4167,
+    -0.21708,
+    -0.46531
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.010",
+   "px": [
+    1017.35,
+    1149.9
+   ],
+   "css": [
+    178.031,
+    353.815
+   ],
+   "three": [
+    -0.09845,
+    -0.1673,
+    -0.40792
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 188.2
+  },
+  {
+   "name": "Sphere.011",
+   "px": [
+    1088.64,
+    1162.11
+   ],
+   "css": [
+    199.966,
+    357.572
+   ],
+   "three": [
+    0.0305,
+    -0.1673,
+    -0.20473
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.012",
+   "px": [
+    1216.58,
+    1161.7
+   ],
+   "css": [
+    239.332,
+    357.446
+   ],
+   "three": [
+    0.27095,
+    -0.1673,
+    -0.21481
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.013",
+   "px": [
+    1292.04,
+    1149.71
+   ],
+   "css": [
+    262.551,
+    353.757
+   ],
+   "three": [
+    0.38245,
+    -0.1673,
+    -0.42808
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.014",
+   "px": [
+    1046.38,
+    1122.32
+   ],
+   "css": [
+    186.963,
+    345.329
+   ],
+   "three": [
+    -0.04682,
+    -0.11753,
+    -0.40612
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 124.0
+  },
+  {
+   "name": "Sphere.015",
+   "px": [
+    1103.42,
+    1133.11
+   ],
+   "css": [
+    204.514,
+    348.649
+   ],
+   "three": [
+    0.05788,
+    -0.11753,
+    -0.24854
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.016",
+   "px": [
+    1205.05,
+    1132.44
+   ],
+   "css": [
+    235.785,
+    348.443
+   ],
+   "three": [
+    0.2467,
+    -0.11753,
+    -0.26042
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.017",
+   "px": [
+    1260.72,
+    1121.01
+   ],
+   "css": [
+    252.914,
+    344.926
+   ],
+   "three": [
+    0.33082,
+    -0.11753,
+    -0.42988
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.018",
+   "px": [
+    1112.13,
+    1104.97
+   ],
+   "css": [
+    207.194,
+    339.991
+   ],
+   "three": [
+    0.07384,
+    -0.06775,
+    -0.27315
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.019",
+   "px": [
+    1213.17,
+    1102.4
+   ],
+   "css": [
+    238.283,
+    339.2
+   ],
+   "three": [
+    0.25869,
+    -0.06775,
+    -0.30842
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.020",
+   "px": [
+    1063.06,
+    1092.28
+   ],
+   "css": [
+    192.095,
+    336.086
+   ],
+   "three": [
+    -0.01682,
+    -0.06775,
+    -0.43806
+   ],
+   "visible": true,
+   "clear": 0.571,
+   "peak_vs_around": 127.5
+  },
+  {
+   "name": "Sphere.021",
+   "px": [
+    1191.92,
+    1075.5
+   ],
+   "css": [
+    231.745,
+    330.923
+   ],
+   "three": [
+    0.2202,
+    -0.01797,
+    -0.31036
+   ],
+   "visible": false,
+   "clear": 0.143,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "Sphere.022",
+   "px": [
+    1225.22,
+    1062.57
+   ],
+   "css": [
+    241.991,
+    326.945
+   ],
+   "three": [
+    0.26853,
+    -0.01797,
+    -0.45911
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by needles_fir"
+  },
+  {
+   "name": "Sphere.023",
+   "px": [
+    1081.22,
+    1062.81
+   ],
+   "css": [
+    197.683,
+    327.018
+   ],
+   "three": [
+    0.01547,
+    -0.01797,
+    -0.45911
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by needles_fir"
+  },
+  {
+   "name": "Sphere.024",
+   "px": [
+    1107.01,
+    1075.54
+   ],
+   "css": [
+    205.618,
+    330.935
+   ],
+   "three": [
+    0.0638,
+    -0.01797,
+    -0.31036
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 86.4
+  },
+  {
+   "name": "Sphere.025",
+   "px": [
+    1215.66,
+    1037.35
+   ],
+   "css": [
+    239.049,
+    319.185
+   ],
+   "three": [
+    0.25449,
+    0.03181,
+    -0.43221
+   ],
+   "visible": true,
+   "clear": 0.714,
+   "note": "partly behind needles_fir",
+   "peak_vs_around": 141.5
+  },
+  {
+   "name": "Sphere.026",
+   "px": [
+    1088.85,
+    1040.4
+   ],
+   "css": [
+    200.031,
+    320.123
+   ],
+   "three": [
+    0.02951,
+    0.03181,
+    -0.40379
+   ],
+   "visible": true,
+   "clear": 0.714,
+   "note": "partly behind needles_fir",
+   "peak_vs_around": 111.1
+  },
+  {
+   "name": "Sphere.027",
+   "px": [
+    1156.83,
+    1049.35
+   ],
+   "css": [
+    220.948,
+    322.877
+   ],
+   "three": [
+    0.15621,
+    0.03181,
+    -0.30551
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 69.8
+  },
+  {
+   "name": "Sphere.028",
+   "px": [
+    1111.06,
+    1008.68
+   ],
+   "css": [
+    206.865,
+    310.363
+   ],
+   "three": [
+    0.06875,
+    0.08158,
+    -0.447
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by needles_fir"
+  },
+  {
+   "name": "Sphere.029",
+   "px": [
+    1134.06,
+    1019.06
+   ],
+   "css": [
+    213.942,
+    313.557
+   ],
+   "three": [
+    0.113,
+    0.08158,
+    -0.34475
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 110.5
+  },
+  {
+   "name": "Sphere.030",
+   "px": [
+    1191.6,
+    1014.41
+   ],
+   "css": [
+    231.646,
+    312.126
+   ],
+   "three": [
+    0.21525,
+    0.08158,
+    -0.389
+   ],
+   "visible": true,
+   "clear": 0.714,
+   "note": "partly behind needles_fir",
+   "peak_vs_around": 145.1
+  },
+  {
+   "name": "Sphere.071",
+   "px": [
+    400.63,
+    1211.71
+   ],
+   "css": [
+    -11.729,
+    372.834
+   ],
+   "three": [
+    -1.85,
+    -0.4112,
+    -0.5
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 41.4
+  },
+  {
+   "name": "Sphere.072",
+   "px": [
+    236.02,
+    1326.52
+   ],
+   "css": [
+    -62.378,
+    408.16
+   ],
+   "three": [
+    -2.25,
+    -0.6498,
+    -0.05
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 199.3
+  },
+  {
+   "name": "Sphere.073",
+   "px": [
+    1789.79,
+    1282.03
+   ],
+   "css": [
+    415.705,
+    394.471
+   ],
+   "three": [
+    1.95,
+    -0.5636,
+    -0.25
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 203.7
+  }
+ ],
+ "fairies": [
+  {
+   "name": "fairy0",
+   "px": [
+    1465.94,
+    1317.11
+   ],
+   "css": [
+    316.058,
+    405.265
+   ],
+   "three": [
+    1.055,
+    -0.615,
+    -0.0
+   ],
+   "visible": false,
+   "clear": 0.143,
+   "why": "hidden by garland"
+  },
+  {
+   "name": "fairy1",
+   "px": [
+    1407.81,
+    1296.27
+   ],
+   "css": [
+    298.172,
+    398.852
+   ],
+   "three": [
+    0.90342,
+    -0.57425,
+    -0.08949
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 189.2
+  },
+  {
+   "name": "fairy2",
+   "px": [
+    1436.87,
+    1309.5
+   ],
+   "css": [
+    307.114,
+    402.923
+   ],
+   "three": [
+    0.98817,
+    -0.63,
+    -0.19771
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland"
+  },
+  {
+   "name": "fairy3",
+   "px": [
+    1419.12,
+    1271.37
+   ],
+   "css": [
+    301.652,
+    391.191
+   ],
+   "three": [
+    0.94417,
+    -0.54087,
+    -0.28815
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 176.1
+  },
+  {
+   "name": "fairy4",
+   "px": [
+    1383.49,
+    1299.28
+   ],
+   "css": [
+    290.689,
+    399.778
+   ],
+   "three": [
+    0.85086,
+    -0.63,
+    -0.35468
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by snowfield"
+  },
+  {
+   "name": "fairy5",
+   "px": [
+    1408.52,
+    1277.6
+   ],
+   "css": [
+    298.391,
+    393.108
+   ],
+   "three": [
+    0.92649,
+    -0.59505,
+    -0.49857
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland"
+  },
+  {
+   "name": "fairy6",
+   "px": [
+    1342.69,
+    1276.55
+   ],
+   "css": [
+    278.135,
+    392.785
+   ],
+   "three": [
+    0.74555,
+    -0.59246,
+    -0.5018
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by fir0"
+  },
+  {
+   "name": "fairy7",
+   "px": [
+    1356.6,
+    1280.1
+   ],
+   "css": [
+    282.415,
+    393.877
+   ],
+   "three": [
+    0.79054,
+    -0.63,
+    -0.65399
+   ],
+   "visible": false,
+   "clear": 1.0,
+   "why": "not reached through the glass"
+  },
+  {
+   "name": "fairy8",
+   "px": [
+    1316.1,
+    1246.2
+   ],
+   "css": [
+    269.954,
+    383.446
+   ],
+   "three": [
+    0.67977,
+    -0.54051,
+    -0.6859
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by fir1"
+  },
+  {
+   "name": "fairy9",
+   "px": [
+    1284.14,
+    1274.77
+   ],
+   "css": [
+    260.12,
+    392.237
+   ],
+   "three": [
+    0.59243,
+    -0.63,
+    -0.72935
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "fairy10",
+   "px": [
+    1276.24,
+    1247.74
+   ],
+   "css": [
+    257.689,
+    383.92
+   ],
+   "three": [
+    0.57496,
+    -0.57653,
+    -0.87102
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "fairy11",
+   "px": [
+    1221.09,
+    1265.15
+   ],
+   "css": [
+    240.72,
+    389.277
+   ],
+   "three": [
+    0.41705,
+    -0.61231,
+    -0.79195
+   ],
+   "visible": false,
+   "clear": 0.714,
+   "why": "not reached through the glass"
+  },
+  {
+   "name": "fairy12",
+   "px": [
+    1210.78,
+    1260.71
+   ],
+   "css": [
+    237.548,
+    387.911
+   ],
+   "three": [
+    0.39172,
+    -0.63,
+    -0.96401
+   ],
+   "visible": false,
+   "clear": 0.286,
+   "why": "hidden by needles_fir"
+  },
+  {
+   "name": "fairy13",
+   "px": [
+    1290.33,
+    1422.83
+   ],
+   "css": [
+    262.025,
+    437.794
+   ],
+   "three": [
+    0.26768,
+    -0.54552,
+    -0.90617
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by base"
+  },
+  {
+   "name": "fairy14",
+   "px": [
+    1136.12,
+    1262.11
+   ],
+   "css": [
+    214.575,
+    388.342
+   ],
+   "three": [
+    0.17989,
+    -0.63,
+    -0.94301
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "fairy15",
+   "px": [
+    1104.84,
+    1231.65
+   ],
+   "css": [
+    204.951,
+    378.969
+   ],
+   "three": [
+    0.09235,
+    -0.56079,
+    -1.02614
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by horse.001"
+  },
+  {
+   "name": "fairy16",
+   "px": [
+    1069.35,
+    1348.01
+   ],
+   "css": [
+    194.031,
+    414.772
+   ],
+   "three": [
+    -0.00805,
+    -0.63,
+    -0.89713
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by snowfield"
+  },
+  {
+   "name": "fairy17",
+   "px": [
+    986.95,
+    1448.02
+   ],
+   "css": [
+    168.677,
+    445.545
+   ],
+   "three": [
+    -0.11292,
+    -0.63,
+    -1.0443
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by gift_tag"
+  },
+  {
+   "name": "fairy18",
+   "px": [
+    1005.5,
+    1238.48
+   ],
+   "css": [
+    174.385,
+    381.071
+   ],
+   "three": [
+    -0.18987,
+    -0.55553,
+    -0.90658
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by fir1"
+  },
+  {
+   "name": "fairy19",
+   "px": [
+    968.24,
+    1263.2
+   ],
+   "css": [
+    162.92,
+    388.677
+   ],
+   "three": [
+    -0.2949,
+    -0.63,
+    -0.9361
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by sledge"
+  },
+  {
+   "name": "fairy20",
+   "px": [
+    931.59,
+    1234.86
+   ],
+   "css": [
+    151.643,
+    379.957
+   ],
+   "three": [
+    -0.3981,
+    -0.54896,
+    -0.9314
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by servant.001"
+  },
+  {
+   "name": "fairy21",
+   "px": [
+    917.04,
+    1271.93
+   ],
+   "css": [
+    147.166,
+    391.363
+   ],
+   "three": [
+    -0.43594,
+    -0.63,
+    -0.79297
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by sledge"
+  },
+  {
+   "name": "fairy22",
+   "px": [
+    860.96,
+    1263.6
+   ],
+   "css": [
+    129.911,
+    388.8
+   ],
+   "three": [
+    -0.59679,
+    -0.62038,
+    -0.86973
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by sledge"
+  },
+  {
+   "name": "fairy23",
+   "px": [
+    862.14,
+    1256.05
+   ],
+   "css": [
+    130.274,
+    386.477
+   ],
+   "three": [
+    -0.58706,
+    -0.56983,
+    -0.6968
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by sledge"
+  },
+  {
+   "name": "fairy24",
+   "px": [
+    815.11,
+    1277.31
+   ],
+   "css": [
+    115.803,
+    393.018
+   ],
+   "three": [
+    -0.71831,
+    -0.63,
+    -0.69922
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by sledge"
+  },
+  {
+   "name": "fairy25",
+   "px": [
+    793.08,
+    1251.1
+   ],
+   "css": [
+    109.025,
+    384.954
+   ],
+   "three": [
+    -0.7762,
+    -0.54188,
+    -0.619
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by sledge"
+  },
+  {
+   "name": "fairy26",
+   "px": [
+    793.36,
+    1290.02
+   ],
+   "css": [
+    109.111,
+    396.929
+   ],
+   "three": [
+    -0.77037,
+    -0.63,
+    -0.49865
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by fir_s1_1"
+  },
+  {
+   "name": "fairy27",
+   "px": [
+    732.57,
+    1280.49
+   ],
+   "css": [
+    90.406,
+    393.997
+   ],
+   "three": [
+    -0.93647,
+    -0.60029,
+    -0.48246
+   ],
+   "visible": true,
+   "clear": 0.286,
+   "note": "partly behind garland",
+   "peak_vs_around": 169.9
+  },
+  {
+   "name": "fairy28",
+   "px": [
+    765.99,
+    1285.3
+   ],
+   "css": [
+    100.689,
+    395.477
+   ],
+   "three": [
+    -0.83737,
+    -0.58739,
+    -0.33154
+   ],
+   "visible": false,
+   "clear": 0.857,
+   "why": "not reached through the glass"
+  },
+  {
+   "name": "fairy29",
+   "px": [
+    712.03,
+    1304.09
+   ],
+   "css": [
+    84.086,
+    401.258
+   ],
+   "three": [
+    -0.98215,
+    -0.63,
+    -0.28057
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by cone0"
+  },
+  {
+   "name": "fairy30",
+   "px": [
+    719.33,
+    1278.37
+   ],
+   "css": [
+    86.332,
+    393.345
+   ],
+   "three": [
+    -0.9558,
+    -0.54008,
+    -0.17345
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 156.1
+  },
+  {
+   "name": "fairy31",
+   "px": [
+    726.63,
+    1317.58
+   ],
+   "css": [
+    88.578,
+    405.409
+   ],
+   "three": [
+    -0.93154,
+    -0.63,
+    -0.07542
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by berry.012"
+  },
+  {
+   "name": "fairy32",
+   "px": [
+    681.78,
+    1305.96
+   ],
+   "css": [
+    74.778,
+    401.834
+   ],
+   "three": [
+    -1.04627,
+    -0.58125,
+    0.01878
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by bauble0"
+  },
+  {
+   "name": "fairy33",
+   "px": [
+    738.82,
+    1321.14
+   ],
+   "css": [
+    92.329,
+    406.505
+   ],
+   "three": [
+    -0.88937,
+    -0.60694,
+    0.10425
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland"
+  },
+  {
+   "name": "fairy34",
+   "px": [
+    689.88,
+    1337.68
+   ],
+   "css": [
+    77.271,
+    411.594
+   ],
+   "three": [
+    -1.01312,
+    -0.63,
+    0.22169
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 160.9
+  },
+  {
+   "name": "fairy35",
+   "px": [
+    729.52,
+    1310.41
+   ],
+   "css": [
+    89.468,
+    403.203
+   ],
+   "three": [
+    -0.90377,
+    -0.54367,
+    0.29365
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by cone0"
+  },
+  {
+   "name": "fairy36",
+   "px": [
+    739.24,
+    1348.89
+   ],
+   "css": [
+    92.458,
+    415.043
+   ],
+   "three": [
+    -0.8742,
+    -0.63,
+    0.38297
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland_core"
+  },
+  {
+   "name": "fairy37",
+   "px": [
+    726.03,
+    1332.91
+   ],
+   "css": [
+    88.394,
+    410.126
+   ],
+   "three": [
+    -0.90185,
+    -0.56465,
+    0.50639
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 185.9
+  },
+  {
+   "name": "fairy38",
+   "px": [
+    790.44,
+    1357.01
+   ],
+   "css": [
+    108.212,
+    417.542
+   ],
+   "three": [
+    -0.73425,
+    -0.62706,
+    0.51358
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by bauble1"
+  },
+  {
+   "name": "fairy39",
+   "px": [
+    763.82,
+    1370.27
+   ],
+   "css": [
+    100.022,
+    421.622
+   ],
+   "three": [
+    -0.79559,
+    -0.63,
+    0.68259
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 182.7
+  },
+  {
+   "name": "fairy40",
+   "px": [
+    822.88,
+    1339.95
+   ],
+   "css": [
+    118.194,
+    412.292
+   ],
+   "three": [
+    -0.64333,
+    -0.55241,
+    0.67287
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by bow"
+  },
+  {
+   "name": "fairy41",
+   "px": [
+    837.94,
+    1376.53
+   ],
+   "css": [
+    122.828,
+    423.548
+   ],
+   "three": [
+    -0.60148,
+    -0.63,
+    0.76828
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by fairywire"
+  },
+  {
+   "name": "fairy42",
+   "px": [
+    858.51,
+    1353.04
+   ],
+   "css": [
+    129.157,
+    416.32
+   ],
+   "three": [
+    -0.5454,
+    -0.55168,
+    0.85941
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 170.7
+  },
+  {
+   "name": "fairy43",
+   "px": [
+    913.81,
+    1379.29
+   ],
+   "css": [
+    146.172,
+    424.397
+   ],
+   "three": [
+    -0.40603,
+    -0.63,
+    0.8058
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland_core"
+  },
+  {
+   "name": "fairy44",
+   "px": [
+    922.67,
+    1390.88
+   ],
+   "css": [
+    148.898,
+    427.963
+   ],
+   "three": [
+    -0.37925,
+    -0.62573,
+    0.98359
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 208.4
+  },
+  {
+   "name": "fairy45",
+   "px": [
+    976.9,
+    1360.06
+   ],
+   "css": [
+    165.585,
+    418.48
+   ],
+   "three": [
+    -0.24336,
+    -0.56565,
+    0.88179
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 172.5
+  },
+  {
+   "name": "fairy46",
+   "px": [
+    1005.66,
+    1392.45
+   ],
+   "css": [
+    174.434,
+    428.446
+   ],
+   "three": [
+    -0.1692,
+    -0.63,
+    0.98251
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland_core"
+  },
+  {
+   "name": "fairy47",
+   "px": [
+    1044.16,
+    1359.72
+   ],
+   "css": [
+    186.28,
+    418.375
+   ],
+   "three": [
+    -0.07163,
+    -0.54327,
+    0.99578
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 151.1
+  },
+  {
+   "name": "fairy48",
+   "px": [
+    1082.18,
+    1387.28
+   ],
+   "css": [
+    197.978,
+    426.855
+   ],
+   "three": [
+    0.0246,
+    -0.63,
+    0.91349
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland_core"
+  },
+  {
+   "name": "fairy49",
+   "px": [
+    1124.91,
+    1387.74
+   ],
+   "css": [
+    211.126,
+    426.997
+   ],
+   "three": [
+    0.13215,
+    -0.6056,
+    1.04606
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 199.3
+  },
+  {
+   "name": "fairy50",
+   "px": [
+    1151.41,
+    1366.44
+   ],
+   "css": [
+    219.28,
+    420.443
+   ],
+   "three": [
+    0.20092,
+    -0.58246,
+    0.88028
+   ],
+   "visible": false,
+   "clear": 0.143,
+   "why": "hidden by garland"
+  },
+  {
+   "name": "fairy51",
+   "px": [
+    1199.88,
+    1391.06
+   ],
+   "css": [
+    234.194,
+    428.018
+   ],
+   "three": [
+    0.32283,
+    -0.63,
+    0.96403
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland_core"
+  },
+  {
+   "name": "fairy52",
+   "px": [
+    1229.81,
+    1350.86
+   ],
+   "css": [
+    243.403,
+    415.649
+   ],
+   "three": [
+    0.40011,
+    -0.54003,
+    0.89148
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by bauble3"
+  },
+  {
+   "name": "fairy53",
+   "px": [
+    1253.26,
+    1379.34
+   ],
+   "css": [
+    250.618,
+    424.412
+   ],
+   "three": [
+    0.46246,
+    -0.63,
+    0.80656
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland"
+  },
+  {
+   "name": "fairy54",
+   "px": [
+    1311.24,
+    1365.94
+   ],
+   "css": [
+    268.458,
+    420.289
+   ],
+   "three": [
+    0.60885,
+    -0.58614,
+    0.85403
+   ],
+   "visible": false,
+   "clear": 0.143,
+   "why": "hidden by cone1"
+  },
+  {
+   "name": "fairy55",
+   "px": [
+    1301.25,
+    1358.89
+   ],
+   "css": [
+    265.385,
+    418.12
+   ],
+   "three": [
+    0.5897,
+    -0.60161,
+    0.67497
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by cone1"
+  },
+  {
+   "name": "fairy56",
+   "px": [
+    1365.18,
+    1372.07
+   ],
+   "css": [
+    285.055,
+    422.175
+   ],
+   "three": [
+    0.75326,
+    -0.63,
+    0.70735
+   ],
+   "visible": true,
+   "clear": 0.714,
+   "peak_vs_around": 226.1
+  },
+  {
+   "name": "fairy57",
+   "px": [
+    1365.01,
+    1329.7
+   ],
+   "css": [
+    285.003,
+    409.138
+   ],
+   "three": [
+    0.75785,
+    -0.54219,
+    0.58242
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by berry.021"
+  },
+  {
+   "name": "fairy58",
+   "px": [
+    1381.79,
+    1357.24
+   ],
+   "css": [
+    290.166,
+    417.612
+   ],
+   "three": [
+    0.80573,
+    -0.63,
+    0.50124
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland_core"
+  },
+  {
+   "name": "fairy59",
+   "px": [
+    1429.21,
+    1331.14
+   ],
+   "css": [
+    304.757,
+    409.582
+   ],
+   "three": [
+    0.93112,
+    -0.56877,
+    0.45874
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 185.1
+  },
+  {
+   "name": "fairy60",
+   "px": [
+    1390.8,
+    1341.02
+   ],
+   "css": [
+    292.938,
+    412.622
+   ],
+   "three": [
+    0.83823,
+    -0.62172,
+    0.31459
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by bauble4"
+  },
+  {
+   "name": "fairy61",
+   "px": [
+    1455.2,
+    1340.96
+   ],
+   "css": [
+    312.754,
+    412.603
+   ],
+   "three": [
+    1.01055,
+    -0.63,
+    0.26916
+   ],
+   "visible": true,
+   "clear": 0.857,
+   "peak_vs_around": 148.9
+  },
+  {
+   "name": "fairy62",
+   "px": [
+    1420.12,
+    1303.02
+   ],
+   "css": [
+    301.96,
+    400.929
+   ],
+   "three": [
+    0.92364,
+    -0.5496,
+    0.15054
+   ],
+   "visible": true,
+   "clear": 1.0,
+   "peak_vs_around": 195.8
+  },
+  {
+   "name": "fairy63",
+   "px": [
+    1434.74,
+    1326.72
+   ],
+   "css": [
+    306.458,
+    408.222
+   ],
+   "three": [
+    0.96806,
+    -0.63,
+    0.06091
+   ],
+   "visible": false,
+   "clear": 0.0,
+   "why": "hidden by garland"
+  }
+ ],
+ "render": {
+  "engine": "Cycles (OptiX)",
+  "samples": 512,
+  "adaptive": true,
+  "denoise": "OpenImageDenoise",
+  "render_s": 79.6,
+  "blender_total_s": 88.9,
+  "view_transform": "AgX",
+  "look": "AgX - Medium High Contrast",
+  "exposure": 0.550000011920929,
+  "glass_ior": 1.3300000429153442
+ },
+ "layout_check": {
+  "nodes": 663,
+  "missing": [],
+  "max_loc_diff": 8e-06,
+  "max_scale_diff": 4e-06,
+  "hidden_ok": true,
+  "against": "globe3d/layout_card.json (Blender world loc / scale of every node)"
+ },
+ "tag": {
+  "quad_px": [
+   [
+    785.85,
+    1428.64
+   ],
+   [
+    1074.38,
+    1440.04
+   ],
+   [
+    1074.37,
+    1557.9
+   ],
+   [
+    786.58,
+    1545.5
+   ]
+  ],
+  "logo_quad_px": [
+   [
+    830.53,
+    1463.47
+   ],
+   [
+    1054.74,
+    1472.56
+   ],
+   [
+    1054.75,
+    1523.89
+   ],
+   [
+    830.8,
+    1514.46
+   ]
+  ],
+  "azimuth_deg": -17.0,
+  "moved_along_rim_deg": 0.0,
+  "facing_off_camera_deg": 17.22,
+  "logo_file": "ggac_primary_1200dpi.png",
+  "logo_source": "ggac_CI.ai page 1 Primary Logo, rasterized at 1200 dpi (pixel-identical to a fresh PyMuPDF render)"
+ },
+ "ground_check": {
+  "file": "proto/globe/ground.json",
+  "points": 2499,
+  "of": 4225,
+  "mean_diff": -2e-05,
+  "mean_abs_diff": 8e-05,
+  "p95_abs_diff": 0.00022,
+  "max_abs_diff": 0.0036,
+  "unit": "globe radius = 1 (the snow-globe glass)",
+  "match": true
+ }
+}
