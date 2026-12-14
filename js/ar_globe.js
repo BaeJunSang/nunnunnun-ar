@@ -280,6 +280,7 @@ function go() {
   gone = true; window.__ar.done = true;
   try { if (flurry?.state) sessionStorage.setItem('ar_flurry', JSON.stringify({ ...flurry.state(), at: Date.now() })); } catch { /* 못 남기면 허브가 같은 밀도로 새로 뿌린다 */ }
   try { stage?.renderer.setAnimationLoop(null); stage?.stop?.(); } catch { /* 이미 멈춤 */ }
+  window.nnnCount?.(phase === 'end' ? 'ar-done' : phase === 'play' ? 'ar-skip' : 'ar-leave');   // r58: how the AR ended, by entry (js/count.js)
   if (!Q.has('stay')) location.href = HUB;
 }
 
