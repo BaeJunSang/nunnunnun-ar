@@ -319,6 +319,8 @@ html.txt .veil{opacity:0}
 .story .sb .tk .tk-date{margin-top:8px;font-size:38px;line-height:1.12;color:var(--snow)}
 .story .sb .tk .tk-time{margin-top:4px;font-size:19px;line-height:1.4}.story .sb .tk .tk-venue{margin-top:8px;font-size:16px;color:var(--soft)}
 .tk-tbl{width:100%;margin-top:16px;border-collapse:collapse;font-size:16px}.tk-tbl td{padding:7px 0;border-top:1px solid rgba(29,36,64,.12)}.tk-tbl td:last-child{text-align:right}
+.news{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;max-width:350px;margin:14px auto 0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:16px;font-weight:600}
+.news small{font-size:13px;font-weight:400;opacity:.8}
 .tk-stub{height:var(--stub);margin:16px -22px -16px;padding:22px 22px 0;border-top:2px dashed rgba(29,36,64,.3)}
 .sb .tk .book{margin:0;max-width:none}.tk-stub small{display:block;margin-top:10px;text-align:center;font-size:14px;line-height:20px;color:var(--soft)}
 .tkmark{right:10px;top:12px;width:84px;height:84px;transform:rotate(-12deg)}
@@ -883,7 +885,8 @@ const CH={
    <div class="fine"><img src="web/ggac-logo-pos.png" alt="경기아트센터" width="92" height="21"><small>사진 LG아트센터, 완성플레이그라운드, © Christophe Raynaud de Lage / Festival d’Avignon</small><small>본\u00a0콘텐츠는 생성형 AI를 활용하여 제작되었으며, 기획·검수·편집은 제작팀이 수행하였습니다.<br>제작 팀\u00a0눈여겨봄</small></div>`},
   {h:'',tag:'12월 12–13일',b:`<div class="tkt"><div class="tk"><p class="tk-show">이자람 판소리 《눈,\u00a0눈,\u00a0눈》</p><p class="tk-date sol">12월 12–13일</p><p class="tk-time">토·일\u00a0오후 4시</p><p class="tk-venue">경기아트센터 대극장</p>
    <table class="tk-tbl"><tr><td>R석</td><td>5만 원</td></tr><tr><td>S석</td><td>4만 원</td></tr><tr><td>A석</td><td>3만 원</td></tr><tr><td>만원의 행복석</td><td>1만 원</td></tr><tr><td>관람 시간</td><td>약\u00a0125분(휴식 15분 포함)</td></tr></table>
-   <div class="tk-stub"><a class="book" href="https://nol.yanolja.com/ticket/products/26014043" target="_blank" rel="noopener">NOL 티켓에서 예매하기<span hidden> (새\u00a0창)</span></a><small>만\u00a07세 이상 관람</small></div></div><svg class="pmark tkmark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="i" cx="60" cy="60" r="38"/><path id="pmt" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" fill="none"/><text><textPath href="#pmt">경기아트센터 ✱ 대극장 ✱ 오후 4시 ✱</textPath></text><text class="m" x="60" y="65" text-anchor="middle">12.12</text></svg></div>`}]}};
+   <div class="tk-stub"><a class="book" href="https://nol.yanolja.com/ticket/products/26014043" target="_blank" rel="noopener">NOL 티켓에서 예매하기<span hidden> (새\u00a0창)</span></a><small>만\u00a07세 이상 관람</small></div></div><svg class="pmark tkmark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="i" cx="60" cy="60" r="38"/><path id="pmt" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" fill="none"/><text><textPath href="#pmt">경기아트센터 ✱ 대극장 ✱ 오후 4시 ✱</textPath></text><text class="m" x="60" y="65" text-anchor="middle">12.12</text></svg></div>
+   <a class="news" href="https://pf.kakao.com/_LdYjC" target="_blank" rel="noopener">경기아트센터 다음 공연 소식 받기<small>카카오톡 채널<span hidden> (새 창)</span></small></a>`}]}};
 
 /* ---------- camera: a tween between framings. The hub framing is the Blender one: (0,-15,2.2), 8 degrees down ---------- */
 const LOOK=new THREE.Vector3(0,2.2-15*Math.tan(rad(8)),0),BACK=new THREE.Vector3(0,2.2,15).sub(LOOK);
